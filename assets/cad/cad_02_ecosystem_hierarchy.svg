@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 806" width="2320" height="1612">
+  <rect x="0" y="0" width="1160" height="806" fill="#181A1D" />
+  <rect x="4" y="4" width="1152" height="798" fill="none" stroke="#353A40" stroke-width="1.2" />
+  <g>
+                <defs>
+                  <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1.5 L10,5 L0,8.5 z" fill="#D98A2B" />
+                  </marker>
+                  <marker id="arr-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1.5 L10,5 L0,8.5 z" fill="#9AA1A9" />
+                  </marker>
+                  <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1.5 L10,5 L0,8.5 z" fill="#B83B32" />
+                  </marker>
+                </defs>
+
+                <!-- Background Authority Zone Bands -->
+                <rect x="20" y="18" width="700" height="724" fill="#141618" stroke="rgba(244,242,237,0.16)" stroke-width="1" />
+                <text x="38" y="42" fill="#9AA1A9" font-family="JetBrains Mono" font-size="11" letter-spacing="1.5">COMMAND &amp; OPERATIONS CHAIN (5 TIERS)</text>
+
+                <rect x="750" y="18" width="390" height="724" fill="#181B1E" stroke="rgba(217,138,43,0.35)" stroke-width="1" stroke-dasharray="6 4" />
+                <text x="768" y="42" fill="#D98A2B" font-family="JetBrains Mono" font-size="11" letter-spacing="1.5">CITIZEN INGRESS &amp; BRIDGE SIDE-CHANNEL</text>
+
+                <!-- Tier 1: State Command -->
+                <rect x="70" y="72" width="600" height="92" fill="#24282C" stroke="#D98A2B" stroke-width="1.6" />
+                <text x="92" y="102" fill="#F4F2ED" font-family="Space Grotesk" font-size="20" font-weight="700">1. State Command Portal</text>
+                <rect x="530" y="84" width="120" height="24" fill="rgba(217,138,43,0.16)" stroke="#D98A2B" stroke-width="0.9" />
+                <text x="590" y="100" text-anchor="middle" fill="#F0B465" font-family="JetBrains Mono" font-size="11.5">/admin</text>
+                <text x="92" y="128" fill="#9AA1A9" font-family="IBM Plex Sans" font-size="13">State-wide monitoring, district overview, cross-district operational oversight</text>
+                <text x="92" y="148" fill="#6E757D" font-family="JetBrains Mono" font-size="10.5">ESCALATION APEX // RECEIVES STATE-LEVEL VISIBILITY</text>
+
+                <!-- Connector 1 -> 2 -->
+                <line x1="370" y1="164" x2="370" y2="206" stroke="#9AA1A9" stroke-width="1.4" marker-end="url(#arr-white)" />
+                <text x="384" y="190" fill="#9AA1A9" font-family="JetBrains Mono" font-size="10">DISTRICT COORDINATION &amp; ESCALATION</text>
+
+                <!-- Tier 2: District Command -->
+                <rect x="70" y="208" width="600" height="92" fill="#1F2327" stroke="rgba(244,242,237,0.32)" stroke-width="1.2" />
+                <text x="92" y="238" fill="#F4F2ED" font-family="Space Grotesk" font-size="20" font-weight="700">2. District Command Portal</text>
+                <rect x="530" y="220" width="120" height="24" fill="rgba(217,138,43,0.12)" stroke="rgba(217,138,43,0.5)" stroke-width="0.9" />
+                <text x="590" y="236" text-anchor="middle" fill="#F0B465" font-family="JetBrains Mono" font-size="11.5">/command</text>
+                <text x="92" y="264" fill="#9AA1A9" font-family="IBM Plex Sans" font-size="13">District-level emergency monitoring, city coordination, escalation oversight</text>
+                <text x="92" y="284" fill="#6E757D" font-family="JetBrains Mono" font-size="10.5">INTERMEDIATE COMMAND AUTHORITY</text>
+
+                <!-- Connector 2 -> 3 -->
+                <line x1="370" y1="300" x2="370" y2="342" stroke="#9AA1A9" stroke-width="1.4" marker-end="url(#arr-white)" />
+                <text x="384" y="326" fill="#9AA1A9" font-family="JetBrains Mono" font-size="10">CITY DISPATCH &amp; INCIDENT OWNERSHIP</text>
+
+                <!-- Tier 3: City Command -->
+                <rect x="70" y="344" width="600" height="92" fill="#24282C" stroke="#D98A2B" stroke-width="1.4" />
+                <text x="92" y="374" fill="#F4F2ED" font-family="Space Grotesk" font-size="20" font-weight="700">3. City Command Portal</text>
+                <rect x="530" y="356" width="120" height="24" fill="rgba(217,138,43,0.16)" stroke="#D98A2B" stroke-width="0.9" />
+                <text x="590" y="372" text-anchor="middle" fill="#F0B465" font-family="JetBrains Mono" font-size="11.5">/city/*</text>
+                <text x="92" y="400" fill="#9AA1A9" font-family="IBM Plex Sans" font-size="13">City incident monitoring, DispatchService, police station coordination</text>
+                <text x="92" y="420" fill="#D98A2B" font-family="JetBrains Mono" font-size="10.5">RETAINS OWNERSHIP EVEN WHEN ESCALATED TO DISTRICT / STATE</text>
+
+                <!-- Connector 3 -> 4 -->
+                <line x1="370" y1="436" x2="370" y2="478" stroke="#D98A2B" stroke-width="1.6" marker-end="url(#arr-amber)" />
+                <text x="384" y="462" fill="#D98A2B" font-family="JetBrains Mono" font-size="10">DISPATCHSERVICE ASSIGNMENT</text>
+
+                <!-- Tier 4: Police Station Workspace -->
+                <rect x="70" y="480" width="600" height="92" fill="#1F2327" stroke="#4E7A66" stroke-width="1.4" />
+                <text x="92" y="510" fill="#F4F2ED" font-family="Space Grotesk" font-size="20" font-weight="700">4. Police Station Workspace</text>
+                <rect x="530" y="492" width="120" height="24" fill="rgba(78,122,102,0.18)" stroke="#4E7A66" stroke-width="0.9" />
+                <text x="590" y="508" text-anchor="middle" fill="#8FC4AA" font-family="JetBrains Mono" font-size="11.5">/station</text>
+                <text x="92" y="536" fill="#9AA1A9" font-family="IBM Plex Sans" font-size="13">Station-level incident handling, officer coordination, assignment monitoring</text>
+                <text x="92" y="556" fill="#8FC4AA" font-family="JetBrains Mono" font-size="10.5">APSAC GEOJSON INDEXED (1,088 POLICE STATIONS)</text>
+
+                <!-- Connector 4 -> 5 -->
+                <line x1="370" y1="572" x2="370" y2="614" stroke="#9AA1A9" stroke-width="1.4" marker-end="url(#arr-white)" />
+                <text x="384" y="598" fill="#9AA1A9" font-family="JetBrains Mono" font-size="10">MISSION DISPATCH &amp; ACK</text>
+
+                <!-- Tier 5: HERO Police -->
+                <rect x="70" y="616" width="600" height="96" fill="#24282C" stroke="#B83B32" stroke-width="1.4" />
+                <text x="92" y="646" fill="#F4F2ED" font-family="Space Grotesk" font-size="20" font-weight="700">5. HERO Police (Field Officer)</text>
+                <rect x="530" y="628" width="120" height="24" fill="rgba(184,59,50,0.18)" stroke="#B83B32" stroke-width="0.9" />
+                <text x="590" y="644" text-anchor="middle" fill="#E78078" font-family="JetBrains Mono" font-size="11.5">/officer</text>
+                <text x="92" y="672" fill="#9AA1A9" font-family="IBM Plex Sans" font-size="13">Mission acknowledgement, navigation &amp; response updates, field communication</text>
+                <text x="92" y="692" fill="#E78078" font-family="JetBrains Mono" font-size="10.5">CAPACITOR 8.4.0 ANDROID + OFFLINE MISSION QUEUE</text>
+
+                <!-- Side Column: SafeWalk Citizen App -->
+                <rect x="780" y="96" width="330" height="170" fill="#F3F1EC" stroke="#17191C" stroke-width="1.5" />
+                <text x="802" y="128" fill="#17191C" font-family="Space Grotesk" font-size="20" font-weight="700">7. SafeWalk Citizen App</text>
+                <text x="802" y="150" fill="#8C4E07" font-family="JetBrains Mono" font-size="11">REACT 18.3.1 // CAPACITOR 8.0.2</text>
+                <text x="802" y="180" fill="#4E545C" font-family="IBM Plex Sans" font-size="13">Citizen SOS initiation, emergency</text>
+                <text x="802" y="198" fill="#4E545C" font-family="IBM Plex Sans" font-size="13">submission, location sharing, safety UI.</text>
+                <rect x="802" y="218" width="286" height="30" fill="#E7E4DC" stroke="#CFCAC0" stroke-width="1" />
+                <text x="814" y="237" fill="#B83B32" font-family="JetBrains Mono" font-size="10.5" font-weight="700">PATH A: HTTPS &nbsp;|&nbsp; PATH B: NATIVE SMS</text>
+
+                <!-- Path B down to HERO Receiver -->
+                <line x1="945" y1="266" x2="945" y2="352" stroke="#D98A2B" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-amber)" />
+                <text x="958" y="314" fill="#D98A2B" font-family="JetBrains Mono" font-size="10.5">NATIVE SMS SOS</text>
+
+                <!-- HERO Receiver -->
+                <rect x="780" y="356" width="330" height="172" fill="#24282C" stroke="#D98A2B" stroke-width="1.6" />
+                <text x="802" y="388" fill="#F4F2ED" font-family="Space Grotesk" font-size="20" font-weight="700">6. HERO Receiver</text>
+                <rect x="990" y="370" width="100" height="24" fill="rgba(217,138,43,0.16)" stroke="#D98A2B" stroke-width="0.9" />
+                <text x="1040" y="386" text-anchor="middle" fill="#F0B465" font-family="JetBrains Mono" font-size="11.5">/receiver</text>
+                <text x="802" y="418" fill="#9AA1A9" font-family="IBM Plex Sans" font-size="13">Emergency reception, native SMS-based</text>
+                <text x="802" y="436" fill="#9AA1A9" font-family="IBM Plex Sans" font-size="13">SOS intake, communication bridge to</text>
+                <text x="802" y="454" fill="#9AA1A9" font-family="IBM Plex Sans" font-size="13">Backend &amp; Supabase.</text>
+                <text x="802" y="504" fill="#D98A2B" font-family="JetBrains Mono" font-size="10.5">SQLITE: hero_sms_gateway.db</text>
+
+                <!-- Core Backend Bus Node -->
+                <rect x="780" y="580" width="330" height="132" fill="#141618" stroke="#4E7A66" stroke-width="1.4" />
+                <text x="802" y="610" fill="#8FC4AA" font-family="JetBrains Mono" font-size="11" font-weight="700">SHARED CORE &amp; STATE CLOUD</text>
+                <text x="802" y="636" fill="#F4F2ED" font-family="Space Grotesk" font-size="17" font-weight="700">HERO Backend (:5001) + Supabase</text>
+                <text x="802" y="660" fill="#9AA1A9" font-family="JetBrains Mono" font-size="11">SQLite WAL (26 tables) + Postgres (14+2)</text>
+                <text x="802" y="682" fill="#9AA1A9" font-family="JetBrains Mono" font-size="11">Socket.IO 4.8.3 + Supabase Realtime</text>
+
+                <!-- Path A HTTPS direct & Receiver bridge to Backend -->
+                <path d="M 780 180 L 732 180 L 732 622 L 778 622" fill="none" stroke="#B83B32" stroke-width="1.6" marker-end="url(#arr-red)" />
+                <text x="739" y="405" fill="#E78078" font-family="JetBrains Mono" font-size="10" transform="rotate(-90 739 405)">PATH A: DIRECT HTTPS SOS</text>
+                <line x1="945" y1="528" x2="945" y2="578" stroke="#D98A2B" stroke-width="1.6" marker-end="url(#arr-amber)" />
+                <text x="958" y="558" fill="#D98A2B" font-family="JetBrains Mono" font-size="10">GATEWAY BRIDGE</text>
+
+                <!-- Backend to Shared Vertical Bus Spine spanning Tiers 1-5 -->
+                <line x1="780" y1="664" x2="698" y2="664" stroke="#4E7A66" stroke-width="1.8" />
+                <line x1="698" y1="118" x2="698" y2="664" stroke="#4E7A66" stroke-width="1.8" />
+                <text x="691" y="388" fill="#8FC4AA" font-family="JetBrains Mono" font-size="9.5" letter-spacing="0.8" transform="rotate(-90 691 388)">SOCKET.IO + REST + REALTIME BUS</text>
+                <line x1="698" y1="118" x2="674" y2="118" stroke="#4E7A66" stroke-width="1.5" marker-end="url(#arr-white)" />
+                <line x1="698" y1="254" x2="674" y2="254" stroke="#4E7A66" stroke-width="1.5" marker-end="url(#arr-white)" />
+                <line x1="698" y1="390" x2="674" y2="390" stroke="#4E7A66" stroke-width="1.5" marker-end="url(#arr-white)" />
+                <line x1="698" y1="526" x2="674" y2="526" stroke="#4E7A66" stroke-width="1.5" marker-end="url(#arr-white)" />
+                <line x1="698" y1="664" x2="674" y2="664" stroke="#4E7A66" stroke-width="1.5" marker-end="url(#arr-white)" />
+              </g>
+  <rect x="4" y="764" width="1152" height="38" fill="#202428" stroke="#353A40" stroke-width="1" />
+  <text x="12" y="780" fill="#F4F2ED" font-family="monospace" font-size="9.5" font-weight="700">HERO // ARCH-02.A — 7-APPLICATION SYSTEM HIERARCHY</text>
+  <text x="12" y="794" fill="#9AA1A9" font-family="monospace" font-size="8">STATE TO FIELD OFFICER + CITIZEN INGRESS | PROJECTION: THIRD ANGLE | SCALE: NTS</text>
+</svg>

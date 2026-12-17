@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 386" width="1640" height="772">
+  <rect x="0" y="0" width="820" height="386" fill="#181A1D" />
+  <rect x="4" y="4" width="812" height="378" fill="none" stroke="#353A40" stroke-width="1.2" />
+  <g>
+                  <defs>
+                    <marker id="cad-sig-sage" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                      <path d="M0,1.5 L10,5 L0,8.5 z" fill="#4E7A66" />
+                    </marker>
+                    <marker id="cad-sig-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                      <path d="M0,1.5 L10,5 L0,8.5 z" fill="#D98A2B" />
+                    </marker>
+                  </defs>
+                  <!-- Left: Exploded Smartphone Orthographic Stackup -->
+                  <text x="14" y="18" fill="#4E545C" font-family="JetBrains Mono" font-size="10" font-weight="700">ORTHOGRAPHIC EXPLODED STACKUP (SAFEWALK HARDWARE LAYER)</text>
+                  <!-- Layer 1: Cover Glass -->
+                  <polygon points="80,55 310,35 350,55 120,75" fill="rgba(23,25,28,0.04)" stroke="#17191C" stroke-width="1.5" />
+                  <line x1="350" y1="55" x2="430" y2="55" stroke="#4E545C" stroke-width="0.6" />
+                  <text x="436" y="59" fill="#17191C" font-family="JetBrains Mono" font-size="10">[01] TEMPERED COVER GLASS</text>
+
+                  <!-- Layer 2: Display / SOS UI -->
+                  <polygon points="80,105 310,85 350,105 120,125" fill="rgba(217,138,43,0.14)" stroke="#17191C" stroke-width="1.5" />
+                  <line x1="350" y1="105" x2="430" y2="105" stroke="#4E545C" stroke-width="0.6" />
+                  <text x="436" y="109" fill="#17191C" font-family="JetBrains Mono" font-size="10">[02] TOUCH UI / SAFEWALK SOS TRIGGER</text>
+
+                  <!-- Layer 3: Mid-frame Chassis -->
+                  <polygon points="80,160 310,140 350,160 120,180" fill="none" stroke="#17191C" stroke-width="1.75" />
+                  <line x1="350" y1="160" x2="430" y2="160" stroke="#4E545C" stroke-width="0.6" />
+                  <text x="436" y="164" fill="#17191C" font-family="JetBrains Mono" font-size="10">[03] ANODISED FRAME &amp; ANTENNA</text>
+
+                  <!-- Layer 4: RF & Logic PCB -->
+                  <polygon points="80,215 310,195 350,215 120,235" fill="rgba(78,122,102,0.14)" stroke="#17191C" stroke-width="1.5" />
+                  <line x1="350" y1="215" x2="430" y2="215" stroke="#4E545C" stroke-width="0.6" />
+                  <text x="436" y="219" fill="#17191C" font-family="JetBrains Mono" font-size="10">[04] GNSS + CELLULAR / IP MODEM PCB</text>
+
+                  <!-- Layer 5: Battery & Rear Shell -->
+                  <polygon points="80,275 310,255 350,275 120,295" fill="rgba(23,25,28,0.08)" stroke="#17191C" stroke-width="1.75" />
+                  <line x1="350" y1="275" x2="430" y2="275" stroke="#4E545C" stroke-width="0.6" />
+                  <text x="436" y="279" fill="#17191C" font-family="JetBrains Mono" font-size="10">[05] BATTERY + REAR ENCLOSURE</text>
+
+                  <!-- Alignment Axis (1.0px dashed) -->
+                  <line x1="215" y1="28" x2="215" y2="312" stroke="#B83B32" stroke-width="1" stroke-dasharray="6 3" />
+
+                  <!-- Dynamic Signal Trace Routing from [04] PCB to Path A or Path B -->
+                  <g id="cad-trace-a" style="opacity:1;transition:opacity 0.25s ease;">
+                    <polyline points="350,221 388,221 388,310 434,310" fill="none" stroke="#4E7A66" stroke-width="2.2" marker-end="url(#cad-sig-sage)" />
+                    <circle cx="350" cy="221" r="3.5" fill="#4E7A66" />
+                  </g>
+                  <g id="cad-trace-b" style="opacity:0.18;transition:opacity 0.25s ease;">
+                    <polyline points="335,226 372,226 372,332 717,332 717,328" fill="none" stroke="#D98A2B" stroke-width="2.2" stroke-dasharray="6 3" marker-end="url(#cad-sig-amber)" />
+                    <circle cx="335" cy="226" r="3.5" fill="#D98A2B" />
+                  </g>
+
+                  <!-- Dynamic Signal Flow Box on Right -->
+                  <g id="cad-path-a-group" style="transition:opacity 0.25s ease;">
+                    <rect x="436" y="294" width="180" height="32" fill="#4E7A66" />
+                    <text x="526" y="314" text-anchor="middle" fill="#F3F1EC" font-family="JetBrains Mono" font-size="10" font-weight="700">HTTPS → BACKEND (:5001)</text>
+                  </g>
+                  <g id="cad-path-b-group" style="opacity:0.25;transition:opacity 0.25s ease;">
+                    <rect x="626" y="294" width="182" height="32" fill="#D98A2B" />
+                    <text x="717" y="314" text-anchor="middle" fill="#17191C" font-family="JetBrains Mono" font-size="10" font-weight="700">SMS → RECEIVER BRIDGE</text>
+                  </g>
+                </g>
+  <rect x="4" y="344" width="812" height="38" fill="#202428" stroke="#353A40" stroke-width="1" />
+  <text x="12" y="360" fill="#F4F2ED" font-family="monospace" font-size="9.5" font-weight="700">HERO // CAD-04.A — MOBILE SOS DEVICE EXPLODED STACK & DUAL PATHS</text>
+  <text x="12" y="374" fill="#9AA1A9" font-family="monospace" font-size="8">CONCEPTUAL DEVICE STACK // HTTPS & SMS BRIDGE | PROJECTION: THIRD ANGLE | SCALE: NTS</text>
+</svg>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 476" width="840" height="952">
+  <rect x="0" y="0" width="420" height="476" fill="#F3F1EC" />
+  <rect x="4" y="4" width="412" height="468" fill="none" stroke="#17191C" stroke-width="1.2" />
+  <g>
+                    <!-- Top Plan -->
+                    <text x="14" y="18" fill="#4E545C" font-family="JetBrains Mono" font-size="9.5" font-weight="700">TOP PLAN VIEW (4U CHASSIS)</text>
+                    <rect x="65" y="32" width="230" height="128" fill="none" stroke="#17191C" stroke-width="1.75" />
+                    <rect x="85" y="48" width="110" height="96" fill="none" stroke="#4E545C" stroke-width="1" stroke-dasharray="4 3" />
+                    <rect x="206" y="48" width="76" height="96" fill="rgba(23,25,28,0.06)" stroke="#4E545C" stroke-width="1" stroke-dasharray="4 3" />
+                    <line x1="42" y1="96" x2="318" y2="96" stroke="#B83B32" stroke-width="2" stroke-dasharray="10 4 2 4" />
+                    <text x="322" y="100" fill="#B83B32" font-family="JetBrains Mono" font-size="9.5" font-weight="700">A-A</text>
+                    <text x="322" y="64" fill="#17191C" font-family="JetBrains Mono" font-size="8.5">[01] NODE :5001</text>
+                    <text x="322" y="80" fill="#4E545C" font-family="JetBrains Mono" font-size="8.5">[02] WAL STORAGE</text>
+
+                    <!-- Front Elevation -->
+                    <text x="14" y="198" fill="#4E545C" font-family="JetBrains Mono" font-size="9.5" font-weight="700">FRONT ELEVATION (19-IN RACK EAR)</text>
+                    <rect x="46" y="210" width="268" height="72" fill="none" stroke="#17191C" stroke-width="1.75" />
+                    <!-- Rack Handles -->
+                    <rect x="52" y="218" width="10" height="56" fill="rgba(23,25,28,0.14)" stroke="#17191C" stroke-width="1.2" />
+                    <rect x="298" y="218" width="10" height="56" fill="rgba(23,25,28,0.14)" stroke="#17191C" stroke-width="1.2" />
+                    <!-- Honeycomb Intake Area -->
+                    <rect x="74" y="220" width="132" height="52" fill="rgba(23,25,28,0.05)" stroke="#17191C" stroke-width="1.2" />
+                    <line x1="74" y1="233" x2="206" y2="233" stroke="#4E545C" stroke-width="0.5" />
+                    <line x1="74" y1="246" x2="206" y2="246" stroke="#4E545C" stroke-width="0.5" />
+                    <line x1="74" y1="259" x2="206" y2="259" stroke="#4E545C" stroke-width="0.5" />
+                    <!-- 8 Hot-Swap Bays -->
+                    <rect x="214" y="220" width="76" height="52" fill="none" stroke="#17191C" stroke-width="1.2" />
+                    <line x1="214" y1="227" x2="290" y2="227" stroke="#17191C" stroke-width="0.6" />
+                    <line x1="214" y1="234" x2="290" y2="234" stroke="#17191C" stroke-width="0.6" />
+                    <line x1="214" y1="241" x2="290" y2="241" stroke="#17191C" stroke-width="0.6" />
+                    <line x1="214" y1="248" x2="290" y2="248" stroke="#17191C" stroke-width="0.6" />
+                    <line x1="214" y1="255" x2="290" y2="255" stroke="#17191C" stroke-width="0.6" />
+                    <line x1="214" y1="262" x2="290" y2="262" stroke="#17191C" stroke-width="0.6" />
+                    <!-- 0.5px Witness Lines & Dimension -->
+                    <line x1="46" y1="284" x2="46" y2="306" stroke="#4E545C" stroke-width="0.5" />
+                    <line x1="314" y1="284" x2="314" y2="306" stroke="#4E545C" stroke-width="0.5" />
+                    <line x1="46" y1="298" x2="314" y2="298" stroke="#17191C" stroke-width="0.6" marker-start="url(#cad-a8)" marker-end="url(#cad-a8)" />
+                    <text x="180" y="311" text-anchor="middle" fill="#17191C" font-family="JetBrains Mono" font-size="8.5">CONCEPTUAL 4U RACK PROFILE</text>
+
+                    <!-- Side Elevation (Detailed Chassis + Mounting Rail + Airflow Duct) -->
+                    <text x="14" y="334" fill="#4E545C" font-family="JetBrains Mono" font-size="9.5" font-weight="700">SIDE ELEVATION (AIRFLOW DUCT &amp; RAIL)</text>
+                    <rect x="65" y="346" width="165" height="58" fill="none" stroke="#17191C" stroke-width="1.75" />
+                    <!-- Front Bezel & Handle Profile -->
+                    <rect x="57" y="346" width="8" height="58" fill="rgba(23,25,28,0.12)" stroke="#17191C" stroke-width="1.2" />
+                    <path d="M 57 354 L 46 354 L 46 396 L 57 396" fill="none" stroke="#17191C" stroke-width="1.4" />
+                    <!-- Internal Fan Wall & Drive Bay Hidden Dashed -->
+                    <line x1="125" y1="348" x2="125" y2="402" stroke="#4E545C" stroke-width="1" stroke-dasharray="4 3" />
+                    <rect x="140" y="354" width="76" height="42" fill="none" stroke="#4E545C" stroke-width="1" stroke-dasharray="4 3" />
+                    <!-- Mounting Rail -->
+                    <line x1="65" y1="375" x2="230" y2="375" stroke="#17191C" stroke-width="0.6" stroke-dasharray="8 2" />
+                    <line x1="76" y1="364" x2="215" y2="364" stroke="#D98A2B" stroke-width="1.4" marker-end="url(#cad-a8)" />
+                    <text x="242" y="362" fill="#17191C" font-family="JetBrains Mono" font-size="8.5">[03] BRUSHED BEZEL</text>
+                    <text x="242" y="378" fill="#4E545C" font-family="JetBrains Mono" font-size="8.5">[04] 8-BAY DRIVE CAGE</text>
+                    <text x="242" y="394" fill="#4E545C" font-family="JetBrains Mono" font-size="8.5">[05] FRONT-TO-REAR FLOW</text>
+                    <!-- Graphic Scale Bar -->
+                    <rect x="65" y="414" width="45" height="4" fill="#17191C" />
+                    <rect x="110" y="414" width="45" height="4" fill="none" stroke="#17191C" stroke-width="0.7" />
+                    <text x="164" y="419" fill="#4E545C" font-family="JetBrains Mono" font-size="8">SCALE: NTS // CONCEPTUAL RATIO</text>
+                  </g>
+  <rect x="4" y="434" width="412" height="38" fill="#E7E4DC" stroke="#17191C" stroke-width="1" />
+  <text x="12" y="450" fill="#17191C" font-family="monospace" font-size="9.5" font-weight="700">HERO // CAD-08.B — LOCAL COMMAND NODE 4U CHASSIS</text>
+  <text x="12" y="464" fill="#4E545C" font-family="monospace" font-size="8">CONCEPTUAL // NOT TO MANUFACTURE | PROJECTION: THIRD ANGLE | SCALE: NTS</text>
+</svg>

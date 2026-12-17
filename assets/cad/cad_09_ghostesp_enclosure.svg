@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 134" width="720" height="268">
+  <rect x="0" y="0" width="360" height="134" fill="#181A1D" />
+  <rect x="4" y="4" width="352" height="126" fill="none" stroke="#353A40" stroke-width="1.2" />
+  <g>
+                  <text x="6" y="12" fill="#4E545C" font-family="JetBrains Mono" font-size="8.5" font-weight="700">CONCEPTUAL CAD ELEVATION // RESTRICTED NODE</text>
+                  <rect x="34" y="24" width="16" height="50" fill="none" stroke="#17191C" stroke-width="1.5" />
+                  <rect x="50" y="42" width="110" height="32" fill="rgba(23,25,28,0.06)" stroke="#17191C" stroke-width="1.5" />
+                  <rect x="92" y="54" width="24" height="8" fill="none" stroke="#17191C" stroke-width="1" />
+                  <text x="174" y="44" fill="#17191C" font-family="JetBrains Mono" font-size="8.5">[01] SMA RF PORT</text>
+                  <text x="174" y="58" fill="#4E545C" font-family="JetBrains Mono" font-size="8.5">[02] USB-C TELEMETRY</text>
+                  <text x="174" y="72" fill="#8C4E07" font-family="JetBrains Mono" font-size="8.5">CONCEPTUAL REF. ONLY</text>
+                </g>
+  <rect x="4" y="92" width="352" height="38" fill="#202428" stroke="#353A40" stroke-width="1" />
+  <text x="12" y="108" fill="#F4F2ED" font-family="monospace" font-size="9.5" font-weight="700">HERO // CAD-09.B — GHOSTESP SECONDARY TELEMETRY MODULE</text>
+  <text x="12" y="122" fill="#9AA1A9" font-family="monospace" font-size="8">CONCEPTUAL RESTRICTED SUBSYSTEM | PROJECTION: THIRD ANGLE | SCALE: NTS</text>
+</svg>

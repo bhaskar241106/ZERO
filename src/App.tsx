@@ -1,0 +1,416 @@
+import * as React from 'react';
+import { ChevronLeft, ChevronRight, Grid, Image, Layers, Maximize2, Moon, Sun, X } from 'lucide-react';
+import { ThemeProvider, useTheme, type ThemeMode } from './theme';
+import { ThreeRoutersScene } from './components/three/ThreeRoutersScene';
+import { StudioRenderStage } from './components/three/SceneShell';
+import {
+  EcosystemHierarchyScene,
+  CommandWorkstationScene,
+  SosDualPathScene,
+  GisDispatchScene,
+} from './components/three/EcosystemAndOpsScenes';
+import {
+  TechStackScene3D,
+  DatabaseSyncScene,
+  HardwareEngineeringScene,
+  SecurityGhostEspScene,
+  AuditGapsScene,
+  UnifiedFutureScene,
+} from './components/three/StackDataHardwareScenes';
+
+interface SlideMeta {
+  num: number;
+  kicker: string;
+  title: string;
+  badge: string;
+  short: string;
+  refImg: string;
+}
+
+const SLIDES: SlideMeta[] = [
+  { num: 1, kicker: '01 // INITIAL HARDWARE GATEWAYS', title: 'HERO: Multi-Router Edge & Operations Ecosystem', badge: 'TP-LINK · D-LINK · NETGEAR', short: '3 Real Routers', refImg: './refs/ref_01.jpg' },
+  { num: 2, kicker: '02 // UNIFIED ECOSYSTEM TOPOLOGY', title: 'The Complete HERO Ecosystem', badge: '7 REAL-WORLD SYSTEMS', short: 'Civic Campus', refImg: './refs/ref_02.jpg' },
+  { num: 3, kicker: '03 // COMMAND & FIELD INFRASTRUCTURE', title: 'Command and Field Operations', badge: 'EOC FLOOR + FIELD RIG', short: 'EOC & Field', refImg: './refs/ref_03.jpg' },
+  { num: 4, kicker: '04 // RESILIENT DUAL-PATH INGRESS', title: 'Citizen SOS and Emergency Communication', badge: '5G TOWER + GSM APPLIANCE', short: 'SOS Dual-Path', refImg: './refs/ref_04.jpg' },
+  { num: 5, kicker: '05 // CORRELATION, DISPATCH & GIS', title: 'Incident Intelligence, Dispatch and Escalation', badge: 'DISPATCH APPLIANCE · 1,088', short: 'GIS & Dispatch', refImg: './refs/ref_05.jpg' },
+  { num: 6, kicker: '06 // VERIFIED SOFTWARE STACK', title: 'Complete Technical Architecture', badge: '3D STACK + PYTHON LOGO', short: 'Tech Pipeline', refImg: './refs/ref_06.jpg' },
+  { num: 7, kicker: '07 // DATA FLOW & OFFLINE RESILIENCE', title: 'Database, Realtime, GIS and Offline Resilience', badge: 'REAL-TIME JS + 26 WAL', short: 'DB & Sync', refImg: './refs/ref_07.jpg' },
+  { num: 8, kicker: '08 // INDUSTRIAL & ARCHITECTURAL CAD', title: 'Engineering and 3D Infrastructure Design', badge: 'EXPLODABLE HARDWARE', short: '3D CAD Hardware', refImg: './refs/ref_08.jpg' },
+  { num: 9, kicker: '09 // DEFENSE-IN-DEPTH & SUBSYSTEM', title: 'Security Architecture and Restricted GhostESP', badge: 'VAULT 72% · GHOSTESP 28%', short: 'Security + GhostESP', refImg: './refs/ref_09.jpg' },
+  { num: 10, kicker: '10 // TRANSPARENT AUDIT MATRIX', title: 'Deployment, Validation and Engineering Gaps', badge: 'FLEET + DIAGNOSTIC BENCH', short: 'Audit & Gaps', refImg: './refs/ref_10.jpg' },
+  { num: 11, kicker: '11 // UNIFIED INFRASTRUCTURE VISION', title: 'HERO: A Connected Emergency Response Future', badge: 'SMART-CITY SYNTHESIS', short: 'Unified Future', refImg: './refs/ref_11.jpg' },
+];
+
+function AppShell({
+  initialSlide,
+  initialExplode,
+  captureMode,
+}: {
+  initialSlide: number;
+  initialExplode: boolean;
+  captureMode: boolean;
+}) {
+  const { theme, tokens, toggleTheme } = useTheme();
+  const isLight = theme === 'light';
+
+  const [current, setCurrent] = React.useState<number>(initialSlide);
+  const [gridOpen, setGridOpen] = React.useState(false);
+  const [viewMode, setViewMode] = React.useState<'cad' | 'studio'>('cad');
+
+  const goTo = React.useCallback((n: number) => {
+    setCurrent(Math.max(1, Math.min(11, n)));
+  }, []);
+
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') goTo(current + 1);
+      else if (e.key === 'ArrowLeft') goTo(current - 1);
+      else if (e.key.toLowerCase() === 'g') setGridOpen((v) => !v);
+      else if (e.key.toLowerCase() === 't') toggleTheme();
+      else if (e.key.toLowerCase() === 'r') setViewMode((v) => (v === 'cad' ? 'studio' : 'cad'));
+      else if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      } else if (e.key === 'Escape') setGridOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [current, goTo, toggleTheme]);
+
+  const meta = SLIDES[current - 1];
+
+  return (
+    <div
+      className={`w-screen h-screen flex flex-col select-none overflow-hidden transition-colors ${
+        isLight ? 'cad-grid-bg-light' : 'cad-grid-bg'
+      }`}
+      style={{ backgroundColor: tokens.appBg, color: tokens.textPrimary }}
+    >
+      {/* Top Progress Hairline */}
+      <div className="w-full h-[3px] shrink-0" style={{ backgroundColor: tokens.border }}>
+        <div
+          className="h-full transition-all duration-300"
+          style={{ width: `${(current / 11) * 100}%`, backgroundColor: tokens.accentAmber }}
+        />
+      </div>
+
+      {/* Top Navigation Chrome */}
+      <header
+        className="h-[46px] px-4 border-b flex items-center justify-between gap-4 shrink-0 transition-colors"
+        style={{ borderColor: tokens.border, backgroundColor: tokens.headerBg }}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-2.5 h-2.5 shrink-0" style={{ backgroundColor: tokens.accentAmber }} />
+          <span className="font-display font-bold tracking-tight text-sm" style={{ color: tokens.textPrimary }}>
+            HERO
+          </span>
+          <span className="font-mono text-[10px] truncate hidden sm:inline" style={{ color: tokens.textMuted }}>
+            // HYBRID EMERGENCY RESPONSE &amp; OPERATIONS
+          </span>
+        </div>
+
+        {/* 01..11 Slide Number Buttons */}
+        <nav className="flex items-center gap-1">
+          {SLIDES.map((s) => {
+            const active = current === s.num;
+            return (
+              <button
+                key={s.num}
+                type="button"
+                onClick={() => goTo(s.num)}
+                style={{
+                  borderColor: active ? tokens.accentAmber : tokens.border,
+                  backgroundColor: active ? tokens.accentAmber : tokens.cardBg,
+                  color: active ? (isLight ? '#FFFFFF' : '#0B0F17') : tokens.textSecondary,
+                }}
+                className="px-2 py-1 font-mono text-[10px] font-bold border transition-colors cursor-pointer"
+              >
+                {String(s.num).padStart(2, '0')}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewMode((v) => (v === 'cad' ? 'studio' : 'cad'))}
+            style={{
+              borderColor: viewMode === 'studio' ? tokens.accentAmber : tokens.borderStrong,
+              backgroundColor: viewMode === 'studio' ? tokens.accentAmber : tokens.cardBg,
+              color: viewMode === 'studio' ? (isLight ? '#FFFFFF' : '#0B0F17') : tokens.accentAmber,
+            }}
+            className="px-2.5 py-1 border font-mono text-[10px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            title="Switch between the interactive 3D model and the supplied reference image [R]"
+          >
+            {viewMode === 'studio' ? <Layers className="w-3 h-3" /> : <Image className="w-3 h-3" />}
+            <span>{viewMode === 'studio' ? '3D MODEL [R]' : 'REFERENCE [R]'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            style={{
+              borderColor: tokens.borderStrong,
+              backgroundColor: tokens.cardBg,
+              color: tokens.textPrimary,
+            }}
+            className="px-2.5 py-1 border font-mono text-[10px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            title="Toggle Light / Dark Theme [T]"
+          >
+            {isLight ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3 text-amber-400" />}
+            <span>{isLight ? 'DARK [T]' : 'LIGHT [T]'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setGridOpen(true)}
+            style={{
+              borderColor: tokens.borderStrong,
+              backgroundColor: tokens.cardBg,
+              color: tokens.textSecondary,
+            }}
+            className="px-2.5 py-1 border font-mono text-[10px] inline-flex items-center gap-1 cursor-pointer"
+          >
+            <Grid className="w-3 h-3" />
+            <span>INDEX [G]</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+              else document.exitFullscreen?.();
+            }}
+            style={{
+              borderColor: tokens.borderStrong,
+              backgroundColor: tokens.cardBg,
+              color: tokens.textSecondary,
+            }}
+            className="px-2.5 py-1 border font-mono text-[10px] inline-flex items-center gap-1 cursor-pointer"
+          >
+            <Maximize2 className="w-3 h-3" />
+            <span>FULL [F]</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Slide Canvas */}
+      <main className="flex-1 min-h-0 p-3 flex flex-col gap-2.5">
+        {current === 1 ? (
+          <div className="flex-1 min-h-0 grid grid-cols-12 gap-3">
+            <aside
+              className="col-span-3 border p-5 flex flex-col justify-between transition-colors"
+              style={{ borderColor: tokens.border, backgroundColor: tokens.panelBg }}
+            >
+              <div>
+                <div
+                  className="inline-block px-2 py-0.5 border font-mono text-[9.5px] font-semibold mb-4"
+                  style={{
+                    borderColor: tokens.accentCrimson,
+                    backgroundColor: isLight ? 'rgba(220,38,38,0.08)' : 'rgba(239,68,68,0.12)',
+                    color: tokens.accentCrimson,
+                  }}
+                >
+                  ENGINEERING DOSSIER // 01 / 11
+                </div>
+                <h1 className="font-display font-bold text-5xl tracking-tight mb-2" style={{ color: tokens.textPrimary }}>
+                  HERO
+                </h1>
+                <div className="font-display text-base font-semibold mb-4" style={{ color: tokens.accentAmber }}>
+                  Hybrid Emergency Response &amp; Operations
+                </div>
+                <p className="text-xs leading-relaxed" style={{ color: tokens.textSecondary }}>
+                  Unified civic command, dual-path SOS ingress, and multi-router edge telemetry connecting Citizens, Stations, Districts, and State Oversight.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2.5">
+                <div
+                  className="border-t border-b py-2.5 font-mono text-[10.5px] font-bold tracking-wider"
+                  style={{ borderColor: tokens.border, color: tokens.accentAmber }}
+                >
+                  THREE REAL GATEWAY ROUTERS · EXPLODE TO INSPECT PCBS
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { k: 'GATEWAYS', v: '3 ROUTERS' },
+                    { k: 'ECOSYSTEM', v: '7 APPS' },
+                    { k: 'APSAC GIS', v: '1,088' },
+                  ].map((item) => (
+                    <div
+                      key={item.k}
+                      className="border p-2"
+                      style={{ borderColor: tokens.border, backgroundColor: tokens.cardBg }}
+                    >
+                      <div className="font-mono text-[8.5px]" style={{ color: tokens.textMuted }}>
+                        {item.k}
+                      </div>
+                      <div className="font-mono text-xs font-bold" style={{ color: tokens.textPrimary }}>
+                        {item.v}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </aside>
+
+            <section className="col-span-9 min-h-0">
+              {viewMode === 'studio' ? (
+                <StudioRenderStage src={meta.refImg} title={meta.title} badge={meta.badge} onBackToCad={() => setViewMode('cad')} />
+              ) : (
+                <ThreeRoutersScene initialExploded={initialExplode} initialShowPins={true} captureMode={captureMode} />
+              )}
+            </section>
+          </div>
+        ) : (
+          <div className="flex-1 min-h-0 flex flex-col gap-2">
+            <div className="flex items-end justify-between gap-4 px-1 shrink-0">
+              <div>
+                <div className="font-mono text-[10px] font-bold tracking-wider" style={{ color: tokens.accentAmber }}>
+                  {meta.kicker}
+                </div>
+                <h2 className="font-display font-bold text-2xl tracking-tight" style={{ color: tokens.textPrimary }}>
+                  {meta.title}
+                </h2>
+              </div>
+              <div
+                className="px-2.5 py-1 border font-mono text-[10px] font-semibold"
+                style={{ borderColor: tokens.borderStrong, backgroundColor: tokens.cardBg, color: tokens.accentBlue }}
+              >
+                {meta.badge}
+              </div>
+            </div>
+
+            <div className="flex-1 min-h-0">
+              {viewMode === 'studio' ? (
+                <StudioRenderStage src={meta.refImg} title={meta.title} badge={meta.badge} onBackToCad={() => setViewMode('cad')} />
+              ) : (
+                <>
+                  {current === 2 && <EcosystemHierarchyScene />}
+                  {current === 3 && <CommandWorkstationScene />}
+                  {current === 4 && <SosDualPathScene />}
+                  {current === 5 && <GisDispatchScene />}
+                  {current === 6 && <TechStackScene3D />}
+                  {current === 7 && <DatabaseSyncScene />}
+                  {current === 8 && <HardwareEngineeringScene />}
+                  {current === 9 && <SecurityGhostEspScene />}
+                  {current === 10 && <AuditGapsScene />}
+                  {current === 11 && <UnifiedFutureScene />}
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Bottom Engineering Folio Footer */}
+      <footer
+        className="h-[34px] px-4 border-t flex items-center justify-between font-mono text-[10px] shrink-0 transition-colors"
+        style={{ borderColor: tokens.border, backgroundColor: tokens.headerBg, color: tokens.textMuted }}
+      >
+        <span>HERO // REAL-WORLD 3D ARCHITECTURE &amp; HARDWARE DOSSIER · DRAG TO ORBIT · [R] PHOTO REF · [G] INDEX · [T] THEME</span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={current === 1}
+            onClick={() => goTo(current - 1)}
+            style={{ borderColor: tokens.borderStrong, backgroundColor: tokens.cardBg, color: tokens.textPrimary }}
+            className="px-2 py-0.5 border disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer"
+          >
+            <ChevronLeft className="w-3 h-3" />
+            <span>PREV</span>
+          </button>
+          <span className="font-bold" style={{ color: tokens.textPrimary }}>
+            {String(current).padStart(2, '0')} / 11
+          </span>
+          <button
+            type="button"
+            disabled={current === 11}
+            onClick={() => goTo(current + 1)}
+            style={{ borderColor: tokens.borderStrong, backgroundColor: tokens.cardBg, color: tokens.textPrimary }}
+            className="px-2 py-0.5 border disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer"
+          >
+            <span>NEXT</span>
+            <ChevronRight className="w-3 h-3" />
+          </button>
+        </div>
+      </footer>
+
+      {/* 11-Slide Overview Index Modal */}
+      {gridOpen && (
+        <div
+          className="fixed inset-0 z-50 backdrop-blur-sm p-8 flex flex-col"
+          style={{ backgroundColor: isLight ? 'rgba(238,242,247,0.95)' : 'rgba(11,15,23,0.95)' }}
+        >
+          <div className="flex items-center justify-between border-b pb-3 mb-6" style={{ borderColor: tokens.border }}>
+            <span className="font-mono text-xs font-bold tracking-wider" style={{ color: tokens.accentAmber }}>
+              HERO // 11-SLIDE 3D DOSSIER INDEX
+            </span>
+            <button
+              type="button"
+              onClick={() => setGridOpen(false)}
+              style={{ borderColor: tokens.borderStrong, backgroundColor: tokens.cardBg, color: tokens.textPrimary }}
+              className="px-2.5 py-1 border font-mono text-[10px] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>CLOSE [ESC]</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-4 gap-4 overflow-y-auto">
+            {SLIDES.map((s) => {
+              const isCur = current === s.num;
+              return (
+                <button
+                  key={s.num}
+                  type="button"
+                  onClick={() => {
+                    goTo(s.num);
+                    setGridOpen(false);
+                  }}
+                  style={{
+                    borderColor: isCur ? tokens.accentAmber : tokens.border,
+                    backgroundColor: isCur
+                      ? isLight
+                        ? 'rgba(217,119,6,0.12)'
+                        : 'rgba(245,158,11,0.14)'
+                      : tokens.cardBg,
+                  }}
+                  className="p-2.5 border text-left transition-all cursor-pointer hover:brightness-110 flex flex-col gap-2"
+                >
+                  <div className="w-full h-24 overflow-hidden border" style={{ borderColor: tokens.border }}>
+                    <img src={s.refImg} alt={s.title} className="w-full h-full object-cover" />
+                  </div>
+                  <div>
+                    <div className="font-mono text-[10px] font-bold mb-0.5" style={{ color: tokens.accentAmber }}>
+                      SLIDE {String(s.num).padStart(2, '0')} // {s.short}
+                    </div>
+                    <div className="font-display font-bold text-xs mb-1 leading-snug" style={{ color: tokens.textPrimary }}>
+                      {s.title}
+                    </div>
+                    <div className="font-mono text-[9px]" style={{ color: tokens.textMuted }}>
+                      {s.badge}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  const params = React.useMemo(() => new URLSearchParams(window.location.search), []);
+  const initialSlide = Math.max(1, Math.min(11, Number(params.get('slide')) || 1));
+  const initialExplode = params.get('explode') === '1';
+  const captureMode = params.get('capture') === '1';
+  const initialTheme: ThemeMode = params.get('theme') === 'light' ? 'light' : 'dark';
+
+  return (
+    <ThemeProvider initialTheme={initialTheme}>
+      <AppShell initialSlide={initialSlide} initialExplode={initialExplode} captureMode={captureMode} />
+    </ThemeProvider>
+  );
+}
