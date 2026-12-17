@@ -8,9 +8,11 @@ import {
   ExplodableGroup,
   IcChip,
   LatticeCommsTower,
+  LaptopUnit,
   PcbViaArray,
   RealisticTree,
   RfShieldCan,
+  SculptedPerson,
   TexturedScreen,
   ZoneDivider,
 } from './CadPrimitives';
@@ -44,6 +46,7 @@ import {
   getCommandDashboardTexture,
   getGisMapTexture,
   getOfficerMdtTexture,
+  getPcbSilkscreenTexture,
   getRadarAnalyticsTexture,
   getSafeWalkPhoneTexture,
 } from './ProceduralTextures';
@@ -397,7 +400,10 @@ export function CommandWorkstationScene() {
                   <mesh position={[0, 0.018, 0.22]}><boxGeometry args={[0.48, 0.02, 0.16]} /><meshStandardMaterial color="#11151B" /></mesh>
                   <mesh position={[0.36, 0.018, 0.22]}><boxGeometry args={[0.08, 0.02, 0.12]} /><meshStandardMaterial color="#11151B" /></mesh>
                   <mesh position={[-0.48, 0.03, 0.08]}><boxGeometry args={[0.18, 0.05, 0.22]} /><meshStandardMaterial color="#151920" /></mesh>
+                  {/* Coffee Mug + Seated Dispatch Operator */}
+                  <mesh position={[0.52, 0.04, 0.08]}><cylinderGeometry args={[0.035, 0.03, 0.07, 10]} /><meshStandardMaterial color="#B45309" roughness={0.35} /></mesh>
                   <SculptedOperatorChair position={[0, -0.86, 0.92]} />
+                  <SculptedPerson position={[0, -0.86, 0.88]} pose="seated" role={idx === 1 ? 'commander' : 'operator'} scale={0.92} />
                 </group>
               ))}
             </group>
@@ -433,8 +439,10 @@ export function CommandWorkstationScene() {
               </mesh>
             ))}
             <SculptedEmergencyVehicle position={[-0.2, 0, -0.15]} rotationY={-0.62} variant="police" scale={1.95} />
-            {/* Signature Bright Orange Rugged Pelican Tactical Case on Garage Floor beside SUV */}
+            {/* Signature Bright Orange Rugged Pelican Tactical Case + Field Laptop + Standing Officer */}
             <ChamferedBox args={[0.48, 0.28, 0.36]} position={[0.72, 0.14, 1.38]} rotation={[0, -0.35, 0]} color="#D9531E" bevel={0.02} roughness={0.48} metalness={0.12} />
+            <LaptopUnit position={[0.72, 0.28, 1.38]} rotationY={-0.65} scale={0.95} />
+            <SculptedPerson position={[1.18, 0, 1.55]} rotationY={0.75} pose="standing" role="officer" scale={0.92} />
           </group>
 
           {/* Live Telemetry & Dispatch Packet Streams inside EOC & Garage Bay */}
@@ -501,6 +509,7 @@ export function SosDualPathScene() {
   const paverTex = React.useMemo(() => getStonePaverAlbedo(), []);
   const phoneTex = React.useMemo(() => getSafeWalkPhoneTexture(), []);
   const batTex = React.useMemo(() => getBatteryLabelTexture(), []);
+  const pcbTex = React.useMemo(() => getPcbSilkscreenTexture('#1A6035'), []);
   const gap = exploded ? 0.44 : 0.09;
 
   return (
@@ -550,10 +559,16 @@ export function SosDualPathScene() {
 
             {/* 6 Standing Exploded Layers along +X axis (Matches ref_04.jpg left-to-right!) */}
             <group position={[-0.25, 1.45, 0]} rotation={[0, 0.28, 0]}>
-              {/* 1. Matte Burgundy Back Glass + Triple Lenses */}
+              {/* 1. Matte Burgundy Back Glass + Triple Optical Camera Lenses */}
               <group position={[-gap * 2.5, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
                 <ChamferedBox args={[0.92, 1.9, 0.05]} color="#5C2434" bevel={0.015} roughness={0.38} metalness={0.28} />
                 <ChamferedBox args={[0.38, 0.38, 0.04]} position={[-0.22, 0.6, -0.04]} color="#68293B" bevel={0.01} metalness={0.55} />
+                {[[-0.31, 0.69], [-0.31, 0.51], [-0.14, 0.6]].map(([lx, ly], li) => (
+                  <group key={li} position={[lx, ly, -0.065]} rotation={[Math.PI / 2, 0, 0]}>
+                    <mesh><cylinderGeometry args={[0.062, 0.062, 0.025, 18]} /><meshStandardMaterial color="#181C22" metalness={0.85} roughness={0.2} /></mesh>
+                    <mesh position={[0, -0.013, 0]}><cylinderGeometry args={[0.042, 0.042, 0.008, 16]} /><meshPhysicalMaterial color="#1E3A5F" roughness={0.05} metalness={0.2} clearcoat={1} /></mesh>
+                  </group>
+                ))}
               </group>
               {/* 2. Copper MagSafe Coil + Flex */}
               <group position={[-gap * 1.5, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
@@ -565,11 +580,13 @@ export function SosDualPathScene() {
                 <ChamferedBox args={[0.58, 1.05, 0.08]} color="#1D1F24" bevel={0.01} roughness={0.45} />
                 <TexturedScreen size={[0.5, 0.92]} position={[0, 0, 0.044]} texture={batTex} emissiveIntensity={0.25} />
               </group>
-              {/* 4. Emerald Logic Board PCB + RF Shields */}
+              {/* 4. Emerald Logic Board PCB + Silkscreen + FPC Gold Connectors + RF Shields */}
               <group position={[gap * 0.5, 0.1, 0]} rotation={[0, Math.PI / 2, 0]}>
                 <mesh castShadow><boxGeometry args={[0.78, 1.68, 0.035]} /><meshStandardMaterial color="#1E6B3A" roughness={0.35} metalness={0.2} /></mesh>
+                <mesh position={[0, 0, 0.019]}><planeGeometry args={[0.74, 1.62]} /><meshStandardMaterial map={pcbTex} roughness={0.28} metalness={0.22} /></mesh>
                 <IcChip position={[0, 0.28, 0.035]} size={[0.32, 0.03, 0.32]} pinsPerSide={5} />
                 <RfShieldCan position={[-0.12, -0.25, 0.04]} size={[0.34, 0.05, 0.45]} />
+                <mesh position={[0.24, -0.58, 0.028]}><boxGeometry args={[0.14, 0.22, 0.022]} /><meshStandardMaterial color="#D4A037" metalness={0.92} roughness={0.2} /></mesh>
                 <PcbViaArray y={0.022} points={[[-0.2, 0.1], [0.2, 0.1], [-0.2, -0.4]]} />
               </group>
               {/* 5. Burgundy Titanium Midframe */}
@@ -614,11 +631,11 @@ export function SosDualPathScene() {
           {/* Frameless Tempered Glass Partition 2 */}
           <ZoneDivider position={[1.95, 0.32, 0]} length={3.2} height={2.35} />
 
-          {/* RIGHT: Enclosed Server Rack + Anodized Blue DB Stacks + Storage Cubes (Matches ref_04.jpg!) */}
+          {/* RIGHT: Enclosed Server Rack + Anodized Blue DB Stacks w/ Live Schemas + Storage Cubes */}
           <group position={[3.95, 0.32, 0]} onClick={(e) => { e.stopPropagation(); setSel('pathA'); }}>
             <SculptedServerRack position={[-0.75, 0, -0.25]} height={2.15} accentColor="#10B981" />
-            <DatabaseDrum3D position={[0.48, 0, -0.1]} color="#2F597A" ringColor="#8DB4D0" scale={0.78} layers={6} />
-            <DatabaseDrum3D position={[0.25, 0, 0.72]} color="#2F597A" ringColor="#8DB4D0" scale={0.72} layers={4} />
+            <DatabaseDrum3D position={[0.48, 0, -0.1]} color="#2F597A" ringColor="#8DB4D0" scale={0.78} layers={6} schemaVariant="postgres" />
+            <DatabaseDrum3D position={[0.25, 0, 0.72]} color="#2F597A" ringColor="#8DB4D0" scale={0.72} layers={4} schemaVariant="er_core" />
             {/* Metallic Blue Storage Cube Arrays */}
             {[0, 1].map((row) =>
               [0, 1, 2].map((col) => (
@@ -795,6 +812,8 @@ export function GisDispatchScene() {
             <SculptedEmergencyVehicle position={[-0.95, 0, 0.15]} rotationY={Math.PI / 2 - 0.15} variant="police" scale={0.86} />
             <SculptedEmergencyVehicle position={[0.2, 0, -1.25]} rotationY={Math.PI} variant="ambulance" scale={0.88} />
             <SculptedEmergencyVehicle position={[1.15, 0, 0.25]} rotationY={-Math.PI / 2 + 0.1} variant="police" scale={0.86} />
+            <SculptedPerson position={[-0.18, 0, 0.28]} rotationY={0.4} pose="standing" role="officer" scale={0.38} />
+            <SculptedPerson position={[0.14, 0, 0.35]} rotationY={-0.6} pose="standing" role="citizen" scale={0.38} />
           </group>
 
           {/* OSRM Route & Dispatch Telemetry Packet Streams */}

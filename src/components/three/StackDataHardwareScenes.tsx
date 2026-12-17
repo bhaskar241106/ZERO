@@ -4,16 +4,20 @@ import {
   CalloutPin,
   ChamferedBox,
   ConduitCurve,
+  ConferenceTableSet,
   DatabaseDrum3D,
   ExplodableGroup,
   ExtrudedHeatsink,
   IcChip,
+  InteriorWorkstationDesk,
+  LaptopUnit,
   LatticeCommsTower,
   Python3DLogo,
   ReactAtom3D,
   RealisticTree,
   RfShieldCan,
   Rj45Port,
+  SculptedPerson,
   SmartphoneModel,
   TexturedScreen,
   ToroidCoil,
@@ -36,7 +40,6 @@ import {
   getPolishedConcreteAlbedo,
 } from './PbrMaterialMaps';
 import {
-  getBuildingFacadeTexture,
   getCodeIdeTexture,
   getCommandDashboardTexture,
   getDiagnosticScopeTexture,
@@ -44,6 +47,7 @@ import {
   getGisMapTexture,
   getLightVectorMapTexture,
   getOfficerMdtTexture,
+  getPcbSilkscreenTexture,
   getSafeWalkPhoneTexture,
   getSpectrumTexture,
   getTopoContourTexture,
@@ -252,7 +256,7 @@ export function TechStackScene3D() {
                   {/* Back-Right (5): Translucent Emerald DB Stack + Glossy Orange Trefoil Knot + RGB XYZ Axes */}
                   {idx === 5 && (
                     <group position={[0, topY, 0]}>
-                      <DatabaseDrum3D position={[-0.65, 0, 0.05]} color="#2A9D5C" ringColor="#86EFAC" scale={0.78} layers={4} translucent />
+                      <DatabaseDrum3D position={[-0.65, 0, 0.05]} color="#2A9D5C" ringColor="#86EFAC" scale={0.78} layers={4} translucent schemaVariant="postgres" />
                       <mesh position={[0.05, 0.42, 0.15]} castShadow>
                         <torusKnotGeometry args={[0.2, 0.068, 64, 14]} />
                         <meshPhysicalMaterial color="#EB6E1F" roughness={0.18} metalness={0.15} clearcoat={0.9} />
@@ -408,6 +412,9 @@ export function DatabaseSyncScene() {
               <ChamferedBox args={[0.92, 0.62, 0.04]} color="#1C2028" bevel={0.01} />
               <TexturedScreen size={[0.84, 0.54]} position={[0, 0, 0.024]} texture={codeTex} emissiveIntensity={0.55} />
             </group>
+            {/* Live Field Operator + Laptop Syncing Offline Queue */}
+            <LaptopUnit position={[0.35, 0.24, 0.92]} rotationY={-0.28} scale={0.55} />
+            <SculptedPerson position={[0.18, 0.04, 1.48]} rotationY={Math.PI} pose="seated" role="operator" scale={0.52} />
             {/* Rugged 4-Antenna Industrial Router */}
             <group position={[0.95, 0.36, 1.0]}>
               <ChamferedBox args={[0.72, 0.24, 0.58]} color="#262B34" bevel={0.012} metalness={0.55} />
@@ -424,8 +431,8 @@ export function DatabaseSyncScene() {
           <ExplodableGroup offset={[0, exp * 0.4, 0]}>
             <group position={[0, 0.34, 0]} onClick={(e) => { e.stopPropagation(); setSel('wal'); }}>
               <SculptedServerRack position={[0, 0, 0]} height={2.35} variant="open" accentColor="#10B981" />
-              <DatabaseDrum3D position={[-0.22, 0.08, -0.15]} color="#10B981" ringColor="#A7F3D0" scale={0.44} layers={5} glowColor="#10B981" />
-              <DatabaseDrum3D position={[0.24, 0.08, 0.15]} color="#10B981" ringColor="#A7F3D0" scale={0.44} layers={5} glowColor="#10B981" />
+              <DatabaseDrum3D position={[-0.22, 0.08, -0.15]} color="#10B981" ringColor="#A7F3D0" scale={0.44} layers={5} glowColor="#10B981" schemaVariant="sqlite_wal" />
+              <DatabaseDrum3D position={[0.24, 0.08, 0.15]} color="#10B981" ringColor="#A7F3D0" scale={0.44} layers={5} glowColor="#10B981" schemaVariant="sqlite_wal" />
             </group>
           </ExplodableGroup>
 
@@ -437,6 +444,7 @@ export function DatabaseSyncScene() {
             <group position={[-0.2, 0, -0.75]} onClick={(e) => { e.stopPropagation(); setSel('cloud'); }}>
               <SculptedServerRack position={[-0.55, 0, 0]} height={1.85} accentColor="#10B981" />
               <SculptedServerRack position={[0.55, 0, 0]} height={1.85} accentColor="#38BDF8" />
+              <DatabaseDrum3D position={[0, 0.08, 0.28]} color="#0284C7" ringColor="#BAE6FD" scale={0.46} layers={4} translucent schemaVariant="postgres" />
               {/* Frosted Translucent Glass 3D Cloud Sculpture */}
               <ExplodableGroup offset={[0, exp * 0.5, 0]}>
                 <group position={[0, 2.38, 0]}>
@@ -527,6 +535,7 @@ export function HardwareEngineeringScene() {
   const info = HW_PARTS.find((p) => p.id === sel) || HW_PARTS[0];
 
   const specTex = React.useMemo(() => getSpectrumTexture(), []);
+  const pcbTex = React.useMemo(() => getPcbSilkscreenTexture('#15532E'), []);
   const brushedBump = React.useMemo(() => getBrushedMetalBump(), []);
   const meshBump = React.useMemo(() => getHoneycombMeshBump(), []);
   const exp = exploded ? 0.95 : 0;
@@ -568,13 +577,27 @@ export function HardwareEngineeringScene() {
 
           {/* Hero Unit: Brushed Aluminum 4U Command Node Server Chassis (Matches ref_08.jpg!) */}
           <group position={[1.25, 0, 0]} onClick={(e) => { e.stopPropagation(); setSel('chassis'); }}>
-            {/* Lower Chassis Tub + Internal Motherboard */}
+            {/* Lower Chassis Tub + Internal Micro-Detailed Dual-Socket Motherboard */}
             <ChamferedBox args={[3.4, 0.14, 2.9]} position={[0, 0.07, 0]} color="#8C929A" bumpMap={brushedBump} bevel={0.015} metalness={0.85} roughness={0.28} />
-            <mesh position={[-0.25, 0.18, 0]} receiveShadow><boxGeometry args={[2.4, 0.04, 2.2]} /><meshStandardMaterial color="#1E6B3A" roughness={0.35} /></mesh>
-            <ExtrudedHeatsink position={[-0.55, 0.34, -0.2]} size={[0.68, 0.22, 0.68]} fins={8} color="#C76D45" />
-            <ExtrudedHeatsink position={[0.35, 0.34, -0.2]} size={[0.68, 0.22, 0.68]} fins={8} color="#C76D45" />
+            <mesh position={[-0.25, 0.18, 0]} receiveShadow><boxGeometry args={[2.4, 0.04, 2.2]} /><meshStandardMaterial map={pcbTex} roughness={0.34} metalness={0.08} /></mesh>
+            {/* Etched Silicon CPU Dies with Gold Wire-Bonds beside/beneath Copper Heatsinks */}
+            <IcChip position={[-0.55, 0.21, -0.2]} size={[0.56, 0.032, 0.56]} pinsPerSide={12} showDie />
+            <IcChip position={[0.35, 0.21, -0.2]} size={[0.56, 0.032, 0.56]} pinsPerSide={12} showDie />
+            <ExtrudedHeatsink position={[-0.55, 0.38, -0.2]} size={[0.68, 0.22, 0.68]} fins={8} color="#C76D45" />
+            <ExtrudedHeatsink position={[0.35, 0.38, -0.2]} size={[0.68, 0.22, 0.68]} fins={8} color="#C76D45" />
+            {/* ECC DDR4 DIMMs with Gold Contact Fingers & Micro 0402 DRAM ICs */}
             {[0.25, 0.37, 0.49, 0.61].map((dz, i) => (
-              <mesh key={i} position={[-0.55, 0.28, dz]}><boxGeometry args={[0.75, 0.12, 0.032]} /><meshStandardMaterial color="#1E40AF" metalness={0.5} /></mesh>
+              <group key={i} position={[-0.55, 0.27, dz]}>
+                <mesh><boxGeometry args={[0.75, 0.11, 0.028]} /><meshStandardMaterial color="#1E40AF" metalness={0.5} /></mesh>
+                <mesh position={[0, -0.058, 0]}><boxGeometry args={[0.72, 0.012, 0.032]} /><meshStandardMaterial color="#D4A037" metalness={0.92} roughness={0.2} /></mesh>
+              </group>
+            ))}
+            {/* Dual M.2 NVMe SSD Blades + Controller Silicon */}
+            {[-0.65, -0.84].map((mz, i) => (
+              <group key={i} position={[0.32, 0.215, mz]}>
+                <mesh><boxGeometry args={[0.48, 0.016, 0.12]} /><meshStandardMaterial color="#111827" roughness={0.4} /></mesh>
+                <IcChip position={[-0.14, 0.014, 0]} size={[0.09, 0.014, 0.09]} pinsPerSide={4} showDie />
+              </group>
             ))}
             <ChamferedBox args={[0.78, 0.56, 1.22]} position={[1.05, 0.42, -0.65]} color="#4B5563" bevel={0.02} metalness={0.65} />
 
@@ -640,8 +663,14 @@ export function HardwareEngineeringScene() {
           {/* Left Companion: Field Receiver / SMS Gateway Node */}
           <group position={[-2.6, 0, 0.25]} onClick={(e) => { e.stopPropagation(); setSel('gateway'); }}>
             <ChamferedBox args={[1.95, 0.12, 1.5]} position={[0, 0.06, 0]} color="#3A404A" bevel={0.015} metalness={0.75} />
-            <mesh position={[0, 0.15, 0]}><boxGeometry args={[1.7, 0.04, 1.25]} /><meshStandardMaterial color="#1E6B3A" roughness={0.35} /></mesh>
-            <IcChip position={[-0.25, 0.19, 0]} size={[0.38, 0.035, 0.38]} pinsPerSide={6} />
+            <mesh position={[0, 0.15, 0]}><boxGeometry args={[1.7, 0.04, 1.25]} /><meshStandardMaterial map={pcbTex} roughness={0.34} metalness={0.08} /></mesh>
+            <IcChip position={[-0.25, 0.19, 0]} size={[0.38, 0.035, 0.38]} pinsPerSide={8} showDie />
+            {[-0.12, -0.04, 0.04, 0.12].map((rz, idx) => (
+              <mesh key={idx} position={[0.06, 0.182, rz]}>
+                <boxGeometry args={[0.045, 0.012, 0.024]} />
+                <meshStandardMaterial color="#D4A037" metalness={0.88} roughness={0.22} />
+              </mesh>
+            ))}
             <RfShieldCan position={[0.42, 0.2, -0.1]} size={[0.5, 0.08, 0.48]} />
             <ToroidCoil position={[-0.65, 0.2, 0.35]} radius={0.07} />
             <Rj45Port position={[-0.4, 0.2, -0.58]} accentColor="#B8BDC4" />
@@ -1001,12 +1030,14 @@ export function AuditGapsScene() {
           {/* BACK ROW (Behind Glass Wall): Tall Rack, IDE PC, Dual Phones, 4U Server, Emerald DB Column */}
           <group position={[0, 0.1, -2.2]}>
             <SculptedServerRack position={[-4.5, 0, 0]} height={2.55} accentColor="#38BDF8" />
-            {/* Developer Workstation Table */}
+            {/* Developer Workstation Table + Seated Engineer + Laptop */}
             <group position={[-2.2, 0, 0]}>
               <ChamferedBox args={[2.1, 0.06, 0.95]} position={[0, 0.85, 0]} color="#252932" bevel={0.01} />
               <ChamferedBox args={[1.25, 0.78, 0.04]} position={[-0.25, 1.38, -0.15]} color="#161A20" bevel={0.01} />
               <TexturedScreen size={[1.18, 0.7]} position={[-0.25, 1.38, -0.12]} texture={codeTex} emissiveIntensity={0.68} />
               <ChamferedBox args={[0.38, 0.68, 0.68]} position={[0.68, 1.2, -0.15]} color="#1D222B" bevel={0.015} metalness={0.6} />
+              <LaptopUnit position={[0.25, 0.88, 0.16]} rotationY={-0.25} scale={0.62} />
+              <SculptedPerson position={[-0.22, 0, 0.6]} rotationY={Math.PI} pose="seated" role="commander" scale={0.55} />
             </group>
             {/* Dual Smartphone Test Stands */}
             <group position={[0.25, 0, 0]}>
@@ -1022,7 +1053,7 @@ export function AuditGapsScene() {
             {/* Glowing Emerald Cylindrical Database Column */}
             <group position={[4.45, 0, 0]}>
               <ChamferedBox args={[1.4, 0.06, 1.1]} position={[0, 0.78, 0]} color="#252932" bevel={0.01} />
-              <DatabaseDrum3D position={[0, 0.82, 0]} color="#10B981" ringColor="#A7F3D0" scale={0.78} layers={6} translucent glowColor="#10B981" />
+              <DatabaseDrum3D position={[0, 0.82, 0]} color="#10B981" ringColor="#A7F3D0" scale={0.78} layers={6} translucent glowColor="#10B981" schemaVariant="er_core" />
             </group>
           </group>
 
@@ -1135,7 +1166,6 @@ export function UnifiedFutureScene() {
 
   const concreteBump = React.useMemo(() => getConcreteBump(), []);
   const asphaltTex = React.useMemo(() => getAsphaltAlbedo(), []);
-  const facadeAmber = React.useMemo(() => getBuildingFacadeTexture('amber'), []);
   const exp = exploded ? 0.55 : 0;
 
   return (
@@ -1198,25 +1228,49 @@ export function UnifiedFutureScene() {
           <mesh position={[-4.45, 0.79, 1.5]} receiveShadow><boxGeometry args={[0.85, 0.02, 6.2]} /><meshStandardMaterial map={asphaltTex} roughness={0.88} /></mesh>
           <mesh position={[4.45, 0.79, 1.5]} receiveShadow><boxGeometry args={[0.85, 0.02, 6.2]} /><meshStandardMaterial map={asphaltTex} roughness={0.88} /></mesh>
 
-          {/* NORTH HQ: Brutalist Twin-Wing Concrete Command Center w/ Warm Tungsten Interior Glow */}
+          {/* NORTH HQ: Brutalist Twin-Wing Glass & Concrete Command Center w/ Live Furnished Interiors */}
           <ExplodableGroup offset={[0, exp * 0.85, 0]}>
             <group position={[0, 1.19, -2.75]} onClick={(e) => { e.stopPropagation(); setSel('hq'); }}>
-              {/* Central Concrete Elevator Core */}
+              {/* Central Concrete Elevator Core + Visible Server Drum */}
               <mesh position={[0, 0.95, -0.25]} castShadow receiveShadow>
                 <boxGeometry args={[1.3, 1.9, 1.35]} />
                 <meshStandardMaterial color="#8E908E" bumpMap={concreteBump} bumpScale={0.014} roughness={0.85} />
               </mesh>
-              {/* Left & Right Angled Brutalist Louver Wings */}
+              {/* Left & Right Angled Architectural Glazed Wings (Zoom Inside to See Ops & War Room) */}
               {[-1.38, 1.38].map((wx, i) => (
                 <group key={i} position={[wx, 0.78, 0]} rotation={[0, i === 0 ? -0.18 : 0.18, 0]}>
-                  <mesh castShadow receiveShadow><boxGeometry args={[1.95, 1.56, 1.18]} /><meshStandardMaterial color="#8C8E8C" bumpMap={concreteBump} roughness={0.85} /></mesh>
-                  <mesh position={[0, 0, 0.595]}>
-                    <planeGeometry args={[1.68, 1.24]} />
-                    <meshStandardMaterial map={facadeAmber} emissiveMap={facadeAmber} emissive="#FFCC80" emissiveIntensity={0.62} roughness={0.16} />
-                  </mesh>
-                  {[0.25, 0, -0.25, -0.5].map((ly, j) => (
-                    <mesh key={j} position={[0, ly, 0.62]}><boxGeometry args={[1.72, 0.05, 0.08]} /><meshStandardMaterial color="#7C7E7C" roughness={0.85} /></mesh>
+                  {/* Concrete Floor Slab, Mid Mezzanine & Roof Canopy */}
+                  <mesh position={[0, -0.74, 0]} receiveShadow><boxGeometry args={[1.95, 0.08, 1.18]} /><meshStandardMaterial color="#A3A6A4" roughness={0.82} /></mesh>
+                  <mesh position={[0, 0.0, 0]} receiveShadow><boxGeometry args={[1.88, 0.05, 1.12]} /><meshStandardMaterial color="#B5B8B6" roughness={0.78} /></mesh>
+                  <mesh position={[0, 0.75, 0]} castShadow><boxGeometry args={[1.98, 0.08, 1.2]} /><meshStandardMaterial color="#7C7E7C" bumpMap={concreteBump} roughness={0.85} /></mesh>
+                  {/* Structural End Columns & Louver Fins */}
+                  {[-0.92, 0.92].map((cx, k) => (
+                    <mesh key={k} position={[cx, 0, -0.52]}><boxGeometry args={[0.12, 1.52, 0.14]} /><meshStandardMaterial color="#7C7E7C" roughness={0.84} /></mesh>
                   ))}
+                  {[0.25, 0, -0.25, -0.5].map((ly, j) => (
+                    <mesh key={j} position={[0, ly, 0.61]}><boxGeometry args={[1.78, 0.04, 0.06]} /><meshStandardMaterial color="#585B60" roughness={0.8} /></mesh>
+                  ))}
+                  {/* Wing Interior Life: Conference War Room (Left) / Dual-Monitor Ops + DB (Right) */}
+                  {i === 0 ? (
+                    <group>
+                      <ConferenceTableSet position={[0, -0.7, 0.02]} scale={0.34} />
+                      <SculptedPerson position={[-0.36, -0.7, 0.24]} rotationY={2.4} pose="seated" role="commander" scale={0.34} />
+                      <SculptedPerson position={[0.36, -0.7, -0.22]} rotationY={-0.6} pose="seated" role="operator" scale={0.34} />
+                      <InteriorWorkstationDesk position={[-0.25, 0.03, 0]} rotationY={0} scale={0.34} dualMonitor withPerson role="commander" />
+                      <LaptopUnit position={[0.42, 0.03, 0.15]} rotationY={-0.3} scale={0.34} />
+                    </group>
+                  ) : (
+                    <group>
+                      <InteriorWorkstationDesk position={[-0.35, -0.7, 0]} rotationY={0} scale={0.34} dualMonitor withPerson role="operator" />
+                      <DatabaseDrum3D position={[0.48, -0.7, 0.05]} color="#10B981" ringColor="#86EFAC" scale={0.28} layers={4} translucent schemaVariant="er_core" />
+                      <InteriorWorkstationDesk position={[0.15, 0.03, 0]} rotationY={0} scale={0.34} dualMonitor withPerson role="commander" />
+                    </group>
+                  )}
+                  {/* Clear Architectural Glazing Envelope (rendered after interiors) */}
+                  <mesh position={[0, 0, 0]}>
+                    <boxGeometry args={[1.9, 1.48, 1.14]} />
+                    <meshPhysicalMaterial color="#DBEAFE" roughness={0.08} metalness={0.05} transparent opacity={0.2} depthWrite={false} clearcoat={0.9} />
+                  </mesh>
                 </group>
               ))}
               {/* Twin Parabolic Satellite Dishes on HQ Rooftop */}
@@ -1229,24 +1283,43 @@ export function UnifiedFutureScene() {
             </group>
           </ExplodableGroup>
 
-          {/* WEST & EAST FLANKING WINGS: Dark Steel & Warm Lit Glass Facilities */}
+          {/* WEST & EAST FLANKING WINGS: Glazed Facilities w/ Interior Operators, Computers & DB Schemas */}
           {[-3.65, 3.65].map((fx, i) => (
             <group key={i} position={[fx, 1.0, -0.45]} onClick={(e) => { e.stopPropagation(); setSel(i === 0 ? 'district' : 'city'); }}>
-              <mesh position={[0, 0.56, 0]} castShadow receiveShadow><boxGeometry args={[1.85, 1.12, 1.42]} /><meshStandardMaterial color="#7D8082" bumpMap={concreteBump} roughness={0.84} /></mesh>
-              <mesh position={[0, 0.56, 0.72]}>
-                <planeGeometry args={[1.55, 0.84]} />
-                <meshStandardMaterial map={facadeAmber} emissiveMap={facadeAmber} emissive="#FFCC80" emissiveIntensity={0.55} roughness={0.16} />
+              <mesh position={[0, 0.03, 0]} receiveShadow><boxGeometry args={[1.85, 0.06, 1.42]} /><meshStandardMaterial color="#9CA3AF" roughness={0.82} /></mesh>
+              <mesh position={[0, 1.1, 0]} castShadow><boxGeometry args={[1.88, 0.08, 1.46]} /><meshStandardMaterial color="#6B7280" bumpMap={concreteBump} roughness={0.84} /></mesh>
+              <mesh position={[0, 0.56, 0.15]} castShadow><boxGeometry args={[0.42, 1.14, 1.48]} /><meshStandardMaterial color="#2C3037" metalness={0.48} roughness={0.42} /></mesh>
+              <InteriorWorkstationDesk position={[-0.48, 0.06, 0.1]} rotationY={0.2} scale={0.34} dualMonitor withPerson role={i === 0 ? 'commander' : 'operator'} />
+              <DatabaseDrum3D
+                position={[0.52, 0.06, -0.12]}
+                color={i === 0 ? '#0284C7' : '#10B981'}
+                ringColor={i === 0 ? '#BAE6FD' : '#A7F3D0'}
+                scale={0.28}
+                layers={4}
+                translucent
+                schemaVariant={i === 0 ? 'postgres' : 'sqlite_wal'}
+              />
+              <LaptopUnit position={[0.48, 0.06, 0.36]} rotationY={-0.3} scale={0.36} />
+              <mesh position={[0, 0.56, 0]}>
+                <boxGeometry args={[1.82, 1.04, 1.38]} />
+                <meshPhysicalMaterial color="#E0F2FE" roughness={0.08} transparent opacity={0.2} depthWrite={false} clearcoat={0.9} />
               </mesh>
-              <mesh position={[0, 0.56, 0.15]} castShadow><boxGeometry args={[0.55, 1.18, 1.5]} /><meshStandardMaterial color="#2C3037" metalness={0.48} roughness={0.42} /></mesh>
             </group>
           ))}
 
-          {/* SOUTH FOREGROUND: Concrete Police/Dispatch Garage + Response Van + Lattice Comms Tower */}
+          {/* SOUTH FOREGROUND: Glazed Police/Dispatch Garage + Response Van + Officers + Lattice Comms Tower */}
           <group position={[0, 0.79, 2.55]} onClick={(e) => { e.stopPropagation(); setSel('precinct'); }}>
             <mesh position={[-0.75, 0.42, 0]} castShadow receiveShadow><boxGeometry args={[1.45, 0.84, 1.15]} /><meshStandardMaterial color="#7C7E80" bumpMap={concreteBump} roughness={0.85} /></mesh>
-            <mesh position={[0.68, 0.34, 0.15]} castShadow receiveShadow><boxGeometry args={[1.42, 0.68, 0.96]} /><meshStandardMaterial color="#2A2E35" roughness={0.65} /></mesh>
-            <mesh position={[0.68, 0.3, 0.64]}><planeGeometry args={[1.15, 0.38]} /><meshStandardMaterial map={facadeAmber} emissiveMap={facadeAmber} emissive="#FFCC80" emissiveIntensity={0.68} /></mesh>
+            <mesh position={[0.68, 0.03, 0.15]} receiveShadow><boxGeometry args={[1.42, 0.06, 0.96]} /><meshStandardMaterial color="#9CA3AF" roughness={0.78} /></mesh>
+            <mesh position={[0.68, 0.66, 0.15]} castShadow><boxGeometry args={[1.44, 0.06, 0.98]} /><meshStandardMaterial color="#2A2E35" roughness={0.65} /></mesh>
+            <InteriorWorkstationDesk position={[0.55, 0.06, 0.12]} rotationY={0} scale={0.32} withPerson role="officer" />
+            <LaptopUnit position={[1.05, 0.06, 0.28]} rotationY={-0.4} scale={0.32} />
+            <mesh position={[0.68, 0.34, 0.15]}>
+              <boxGeometry args={[1.38, 0.58, 0.92]} />
+              <meshPhysicalMaterial color="#FEE2E2" roughness={0.08} transparent opacity={0.2} depthWrite={false} clearcoat={0.9} />
+            </mesh>
             <SculptedEmergencyVehicle position={[-0.75, 0, 0.75]} rotationY={0.22} variant="ambulance" scale={0.78} />
+            <SculptedPerson position={[-0.1, 0, 0.92]} rotationY={-0.5} pose="standing" role="officer" scale={0.34} />
             <LatticeCommsTower position={[2.15, 0, -0.35]} height={2.5} scale={0.88} />
           </group>
 

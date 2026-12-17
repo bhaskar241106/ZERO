@@ -167,7 +167,7 @@ export function CameraRig({
   topPosition = [0.01, 14, 0.01],
   elevationPosition = [13, 2.5, 0.01],
   target = [0, 0, 0],
-  minDistance = 0.35,
+  minDistance = 0.08,
   maxDistance = 65,
   autoRotate = false,
   focusView = null,
@@ -566,7 +566,7 @@ export function CadViewportCanvas({
       <Canvas
         shadows
         dpr={[1.5, 2]}
-        camera={{ position: cameraPosition, fov, near: 0.1, far: 300 }}
+        camera={{ position: cameraPosition, fov, near: 0.015, far: 300 }}
         gl={{
           antialias: true,
           preserveDrawingBuffer: true,

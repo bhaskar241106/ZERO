@@ -17,6 +17,7 @@ import {
 import { CadViewportCanvas, CameraRig, SceneToolbar, SpecOverlayCard, useCinematicFocus, type CameraPreset, type FocusWaypoint } from './SceneShell';
 import { useTheme } from '../../theme';
 import { getBrushedMetalBump, getPolymerStippleBump } from './PbrMaterialMaps';
+import { getPcbSilkscreenTexture } from './ProceduralTextures';
 
 export interface RouterPartSpec {
   id: string;
@@ -187,7 +188,8 @@ function UltraDetailedRouterInternals({
 }) {
   const expShieldY = exploded ? 0.42 : 0;
   const expSinkY = exploded ? 0.78 : 0;
-  const [pw, , pd] = pcbSize;
+  const [pw, ph, pd] = pcbSize;
+  const pcbTex = React.useMemo(() => getPcbSilkscreenTexture(pcbColor), [pcbColor]);
 
   return (
     <group>
@@ -216,6 +218,15 @@ function UltraDetailedRouterInternals({
           <boxGeometry args={pcbSize} />
           <meshStandardMaterial color={pcbColor} roughness={0.34} metalness={0.22} />
         </mesh>
+        {/* Ultra-Crisp 1024px Silkscreen & Copper Serpentine Trace Layer */}
+        <mesh position={[0, ph * 0.5 + 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[pw * 0.98, pd * 0.98]} />
+          <meshStandardMaterial map={pcbTex} roughness={0.28} metalness={0.24} />
+        </mesh>
+        {/* Micro 0402 SMD Array + Gold Test Pads around SoC */}
+        {[-0.58, -0.5, -0.42, -0.34, -0.26, -0.18].map((sx, si) => (
+          <SmdPassive key={`usmd-${si}`} position={[sx, 0.03, 0.34]} scale={0.55} bodyColor={si % 2 === 0 ? '#1E293B' : '#B4763E'} />
+        ))}
 
         {[
           [[-0.45, 0.024, 0.15], [-0.45, 0.024, -0.52]],

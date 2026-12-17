@@ -717,3 +717,339 @@ export function getPoliceDoorTexture(): THREE.CanvasTexture {
     ctx.fill();
   });
 }
+
+/** High-DPI Database Schema Plate Texture (Postgres 14+2 / SQLite WAL / ER Core) */
+export function getDatabaseSchemaTexture(
+  variant: 'postgres' | 'sqlite_wal' | 'er_core' = 'postgres'
+): THREE.CanvasTexture {
+  return makeCachedTexture(`db-schema-${variant}-v1`, 1024, 768, (ctx, w, h) => {
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle CAD drafting grid
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 32) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 32) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Header strip
+    const headerCol = variant === 'sqlite_wal' ? '#0F766E' : variant === 'er_core' ? '#B45309' : '#0369A1';
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(0, 0, w, 58);
+    ctx.fillStyle = headerCol;
+    ctx.fillRect(0, 54, w, 4);
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = 'bold 22px "JetBrains Mono", monospace';
+    const title =
+      variant === 'sqlite_wal'
+        ? 'SQLITE_WAL // OFFLINE EDGE QUEUE & SYNC SCHEMA (26 TABLES)'
+        : variant === 'er_core'
+        ? 'HERO CORE ER // EVENT -> INCIDENT -> ASSIGNMENT -> ESCALATION'
+        : 'SUPABASE POSTGRES // RLS-SECURED CLUSTER (14+2 TABLES)';
+    ctx.fillText(title, 26, 36);
+
+    const drawTable = (
+      x: number,
+      y: number,
+      tw: number,
+      name: string,
+      accent: string,
+      cols: Array<[string, string, string]>
+    ) => {
+      const th = 42 + cols.length * 32 + 12;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(x, y, tw, th);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, tw, th);
+
+      ctx.fillStyle = accent;
+      ctx.fillRect(x, y, tw, 38);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 17px "JetBrains Mono", monospace';
+      ctx.fillText(name, x + 14, y + 25);
+
+      cols.forEach(([keyTag, colName, colType], i) => {
+        const ry = y + 42 + i * 32;
+        if (i % 2 === 1) {
+          ctx.fillStyle = '#F1F5F9';
+          ctx.fillRect(x + 2, ry, tw - 4, 30);
+        }
+        ctx.fillStyle = keyTag === 'PK' ? '#B45309' : keyTag === 'FK' ? '#0369A1' : '#64748B';
+        ctx.font = 'bold 13px "JetBrains Mono", monospace';
+        ctx.fillText(keyTag || '--', x + 12, ry + 20);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '600 14px "JetBrains Mono", monospace';
+        ctx.fillText(colName, x + 48, ry + 20);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '13px "JetBrains Mono", monospace';
+        ctx.fillText(colType, x + tw - 120, ry + 20);
+      });
+    };
+
+    // ER relation lines behind tables
+    ctx.strokeStyle = headerCol;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(310, 190);
+    ctx.lineTo(360, 190);
+    ctx.moveTo(660, 190);
+    ctx.lineTo(710, 190);
+    ctx.moveTo(510, 355);
+    ctx.lineTo(510, 420);
+    ctx.moveTo(310, 560);
+    ctx.lineTo(360, 560);
+    ctx.moveTo(660, 560);
+    ctx.lineTo(710, 560);
+    ctx.stroke();
+
+    drawTable(28, 92, 282, 'events (SOS INGRESS)', '#B91C1C', [
+      ['PK', 'id', 'uuid'],
+      ['FK', 'incident_id', 'uuid'],
+      ['IX', 'source_path', '5g|sms'],
+      ['--', 'sha256_hash', 'char(64)'],
+      ['--', 'geo_point', 'geography'],
+      ['--', 'received_at', 'timestamptz'],
+    ]);
+
+    drawTable(360, 92, 300, 'incidents (TRIAGE CORE)', '#0369A1', [
+      ['PK', 'id', 'uuid'],
+      ['FK', 'owner_city_id', 'int4'],
+      ['IX', 'severity', 'crit|high'],
+      ['--', 'status', 'open|triaged'],
+      ['--', 'merged_count', 'int2'],
+      ['--', 'created_at', 'timestamptz'],
+    ]);
+
+    drawTable(710, 92, 286, 'assignments (DISPATCH)', '#0F766E', [
+      ['PK', 'id', 'uuid'],
+      ['FK', 'incident_id', 'uuid'],
+      ['FK', 'station_id', 'int4(1088)'],
+      ['--', 'officer_id', 'uuid'],
+      ['--', 'state', 'en_route'],
+      ['--', 'eta_sec', 'int4'],
+    ]);
+
+    drawTable(28, 422, 282, 'apsac_stations (GIS)', '#0F766E', [
+      ['PK', 'station_id', 'int4'],
+      ['--', 'district_code', 'varchar'],
+      ['IX', 'geom_gist', 'point(4326)'],
+      ['--', 'unit_count', 'int2'],
+      ['--', 'radio_ch', 'varchar'],
+    ]);
+
+    drawTable(360, 422, 300, 'escalations (TIERS)', '#B45309', [
+      ['PK', 'id', 'uuid'],
+      ['FK', 'incident_id', 'uuid'],
+      ['--', 'from_tier', 'city'],
+      ['--', 'to_tier', 'dist|state'],
+      ['--', 'retains_owner', 'bool(true)'],
+    ]);
+
+    drawTable(710, 422, 286, variant === 'sqlite_wal' ? 'wal_sync_queue' : 'evidence_vault', '#334155', [
+      ['PK', 'seq_id', 'bigint'],
+      ['FK', 'event_id', 'uuid'],
+      ['--', 'payload_wal', 'jsonb'],
+      ['--', 'rls_policy', 'verified'],
+      ['--', 'synced_at', 'timestamptz'],
+    ]);
+  });
+}
+
+/** High-DPI Multi-Layer FR4 Mainboard PCB Silkscreen & Copper Trace Texture */
+export function getPcbSilkscreenTexture(soldermask = '#185A32'): THREE.CanvasTexture {
+  return makeCachedTexture(`pcb-silk-${soldermask}-v1`, 1024, 1024, (ctx, w, h) => {
+    ctx.fillStyle = soldermask;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle fiberglass weave grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < w; i += 16) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, h);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, i);
+      ctx.lineTo(w, i);
+      ctx.stroke();
+    }
+
+    // Etched copper-under-mask traces
+    ctx.strokeStyle = 'rgba(110, 210, 145, 0.28)';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 24; i++) {
+      const y = 70 + i * 38;
+      ctx.beginPath();
+      ctx.moveTo(40, y);
+      ctx.lineTo(260 + (i % 4) * 35, y);
+      ctx.lineTo(310 + (i % 4) * 35, y + (i % 2 === 0 ? 18 : -18));
+      ctx.lineTo(980, y + (i % 2 === 0 ? 18 : -18));
+      ctx.stroke();
+    }
+
+    // Serpentine differential high-speed trace pairs
+    ctx.strokeStyle = '#D4A037';
+    ctx.lineWidth = 2.2;
+    for (let p = 0; p < 6; p++) {
+      const bx = 180 + p * 125;
+      ctx.beginPath();
+      ctx.moveTo(bx, 180);
+      for (let s = 0; s < 10; s++) {
+        const sy = 200 + s * 28;
+        ctx.lineTo(bx + (s % 2 === 0 ? 16 : -16), sy);
+      }
+      ctx.lineTo(bx, 500);
+      ctx.stroke();
+    }
+
+    // Gold annular via rings & test pads
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 10; c++) {
+        const vx = 80 + c * 94;
+        const vy = 85 + r * 118;
+        ctx.fillStyle = '#D4A037';
+        ctx.beginPath();
+        ctx.arc(vx, vy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0B1F12';
+        ctx.beginPath();
+        ctx.arc(vx, vy, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Crisp White Silkscreen Component Designators & Fiducials
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.72)';
+    ctx.lineWidth = 2;
+    const boxes = [
+      [140, 220, 260, 260, 'U1 // SOC BCM4709'],
+      [540, 240, 190, 140, 'U2 // DDR3L 512M'],
+      [540, 440, 160, 120, 'U3 // SPI NOR 128M'],
+      [140, 580, 220, 130, 'VRM // 3V3 / 1V8 / 1V1'],
+      [420, 640, 460, 180, 'J1..J5 // GbE ISOLATION MAGNETICS'],
+    ] as const;
+    boxes.forEach(([x, y, bw, bh, lbl]) => {
+      ctx.strokeRect(x, y, bw, bh);
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+      ctx.font = 'bold 16px "JetBrains Mono", monospace';
+      ctx.fillText(lbl, x + 8, y - 8);
+    });
+
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.78)';
+    ctx.font = 'bold 18px "JetBrains Mono", monospace';
+    ctx.fillText('HERO-REV4.2 // 4-LAYER FR4 IMPEDANCE CONTROLLED · TP1..TP16', 44, 42);
+  });
+}
+
+/** Nano-Scale Etched Silicon Die Lithography Texture */
+export function getSiliconDieTexture(): THREE.CanvasTexture {
+  return makeCachedTexture('silicon-die-nano-v1', 512, 512, (ctx, w, h) => {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#16283B');
+    grad.addColorStop(0.5, '#25425C');
+    grad.addColorStop(1, '#1A2F42');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Quad core logic blocks + L2 SRAM cache arrays
+    const cores = [
+      [56, 56, 178, 178],
+      [278, 56, 178, 178],
+      [56, 278, 178, 178],
+      [278, 278, 178, 178],
+    ];
+    cores.forEach(([cx, cy, cw, ch], idx) => {
+      ctx.fillStyle = idx % 2 === 0 ? '#2E5678' : '#264968';
+      ctx.fillRect(cx, cy, cw, ch);
+      ctx.strokeStyle = '#7DD3FC';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx, cy, cw, ch);
+
+      // Sub-micron SRAM cell matrix lines
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.36)';
+      ctx.lineWidth = 1;
+      for (let g = 14; g < cw; g += 14) {
+        ctx.beginPath();
+        ctx.moveTo(cx + g, cy + 6);
+        ctx.lineTo(cx + g, cy + ch - 6);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + 6, cy + g);
+        ctx.lineTo(cx + cw - 6, cy + g);
+        ctx.stroke();
+      }
+    });
+
+    // Central Ring Interconnect Bus
+    ctx.fillStyle = '#0F1E2E';
+    ctx.fillRect(216, 216, 80, 80);
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(216, 216, 80, 80);
+
+    // Perimeter Gold Wire-Bond Pads
+    ctx.fillStyle = '#EAB308';
+    for (let i = 0; i < 16; i++) {
+      const p = 24 + i * 30;
+      ctx.fillRect(p, 10, 14, 14);
+      ctx.fillRect(p, h - 24, 14, 14);
+      ctx.fillRect(10, p, 14, 14);
+      ctx.fillRect(w - 24, p, 14, 14);
+    }
+  });
+}
+
+/** Crisp Laptop Screen Texture for Interiors & Field Terminals */
+export function getLaptopScreenTexture(): THREE.CanvasTexture {
+  return makeCachedTexture('laptop-screen-v1', 512, 320, (ctx, w, h) => {
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(0, 0, w, 34);
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = 'bold 14px "JetBrains Mono", monospace';
+    ctx.fillText('HERO FIELD CONSOLE // LIVE DISPATCH', 14, 22);
+
+    // Left GIS mini-map + Right telemetry queue
+    ctx.fillStyle = '#162436';
+    ctx.fillRect(14, 48, 230, 256);
+    ctx.strokeStyle = '#0EA5E9';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(30, 260);
+    ctx.lineTo(110, 180);
+    ctx.lineTo(180, 190);
+    ctx.lineTo(225, 85);
+    ctx.stroke();
+
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.arc(225, 85, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < 6; i++) {
+      const y = 52 + i * 42;
+      ctx.fillStyle = i === 0 ? '#1E3A5F' : '#162032';
+      ctx.fillRect(258, y, 240, 34);
+      ctx.fillStyle = i === 0 ? '#F59E0B' : '#10B981';
+      ctx.fillRect(258, y, 5, 34);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.fillText(`INC-${4092 + i} // ACTIVE`, 272, y + 21);
+    }
+  });
+}

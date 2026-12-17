@@ -3,7 +3,13 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
 import { useTheme } from '../../theme';
-import { getPlaqueTexture, getSafeWalkPhoneTexture } from './ProceduralTextures';
+import {
+  getDatabaseSchemaTexture,
+  getLaptopScreenTexture,
+  getPlaqueTexture,
+  getSafeWalkPhoneTexture,
+  getSiliconDieTexture,
+} from './ProceduralTextures';
 
 export function CadBox({
   args,
@@ -705,14 +711,17 @@ export function IcChip({
   size = [0.34, 0.05, 0.34],
   pinsPerSide = 6,
   chipColor = '#181C22',
+  showDie = true,
 }: {
   position: [number, number, number];
   size?: [number, number, number];
   pinsPerSide?: number;
   chipColor?: string;
   edgeColor?: string;
+  showDie?: boolean;
 }) {
   const [w, h, d] = size;
+  const dieTex = React.useMemo(() => getSiliconDieTexture(), []);
   const pinOffsets = React.useMemo(() => {
     const arr: number[] = [];
     for (let i = 0; i < pinsPerSide; i++) arr.push(-0.5 + (i + 0.5) / pinsPerSide);
@@ -721,17 +730,34 @@ export function IcChip({
 
   return (
     <group position={position}>
+      {/* Epoxy Molded Substrate Package */}
       <mesh castShadow receiveShadow>
         <boxGeometry args={[w, h, d]} />
-        <meshStandardMaterial color={chipColor} roughness={0.36} metalness={0.18} />
+        <meshStandardMaterial color={chipColor} roughness={0.34} metalness={0.22} />
       </mesh>
-      <mesh position={[0, h * 0.505, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[w * 0.56, d * 0.16]} />
-        <meshStandardMaterial color="#7C8594" roughness={0.5} />
-      </mesh>
-      <mesh position={[-w * 0.36, h * 0.52, -d * 0.36]}>
-        <cylinderGeometry args={[0.018, 0.018, 0.006, 12]} />
-        <meshStandardMaterial color="#A3A3A3" roughness={0.3} />
+      {/* Nano-Etched Silicon Die Cutaway Window + Gold Wire-Bond Filaments */}
+      {showDie && (
+        <group position={[0, h * 0.504, 0]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[w * 0.56, d * 0.56]} />
+            <meshStandardMaterial color="#B8C2CC" metalness={0.88} roughness={0.2} />
+          </mesh>
+          <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[w * 0.46, d * 0.46]} />
+            <meshStandardMaterial map={dieTex} roughness={0.14} metalness={0.75} envMapIntensity={1.6} />
+          </mesh>
+          {/* Microscopic Gold Bond Wires */}
+          {[-0.16, -0.06, 0.06, 0.16].map((off, bi) => (
+            <React.Fragment key={bi}>
+              <Line points={[[off * w, 0.003, d * 0.21], [off * w * 1.3, 0.006, d * 0.3], [off * w * 1.45, 0.001, d * 0.38]]} color="#EAB308" lineWidth={0.9} />
+              <Line points={[[off * w, 0.003, -d * 0.21], [off * w * 1.3, 0.006, -d * 0.3], [off * w * 1.45, 0.001, -d * 0.38]]} color="#EAB308" lineWidth={0.9} />
+            </React.Fragment>
+          ))}
+        </group>
+      )}
+      <mesh position={[-w * 0.38, h * 0.52, -d * 0.38]}>
+        <cylinderGeometry args={[0.014, 0.014, 0.006, 12]} />
+        <meshStandardMaterial color="#EAB308" roughness={0.24} metalness={0.88} />
       </mesh>
       {pinOffsets.map((t, idx) => (
         <React.Fragment key={idx}>
@@ -1266,15 +1292,16 @@ export function ReactAtom3D({
   );
 }
 
-/** Stacked Metallic / Translucent Database Discs (Matches ref_04, ref_06, ref_07) */
+/** Cutaway Translucent Database Drum with Interior Live Schema Plates & B-Tree Index Platters */
 export function DatabaseDrum3D({
   position = [0, 0, 0],
   color = '#2B5B84',
   ringColor = '#93C5FD',
   scale = 1,
   layers = 5,
-  translucent = false,
+  translucent = true,
   glowColor,
+  schemaVariant = 'postgres',
   onClick,
 }: {
   position?: [number, number, number];
@@ -1284,28 +1311,60 @@ export function DatabaseDrum3D({
   layers?: number;
   translucent?: boolean;
   glowColor?: string;
+  schemaVariant?: 'postgres' | 'sqlite_wal' | 'er_core';
   onClick?: (e: THREE.Event & { stopPropagation: () => void }) => void;
 }) {
+  const schemaTex = React.useMemo(() => getDatabaseSchemaTexture(schemaVariant), [schemaVariant]);
+  const totalH = layers * 0.21;
+
   return (
     <group position={position} scale={scale} onClick={onClick as unknown as (e: unknown) => void}>
+      {/* Interior Exposed Database Schemas & B-Tree Relation Rods (Visible when zooming inside!) */}
+      <group position={[0, totalH * 0.5, 0]}>
+        <mesh>
+          <planeGeometry args={[0.64, Math.max(0.48, totalH * 0.82)]} />
+          <meshStandardMaterial map={schemaTex} roughness={0.25} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[0.64, Math.max(0.48, totalH * 0.82)]} />
+          <meshStandardMaterial map={schemaTex} roughness={0.25} side={THREE.DoubleSide} />
+        </mesh>
+        {/* 4 Vertical Foreign-Key Bus Rods */}
+        {[[-0.24, -0.24], [0.24, -0.24], [-0.24, 0.24], [0.24, 0.24]].map(([rx, rz], ri) => (
+          <mesh key={ri} position={[rx, 0, rz]}>
+            <cylinderGeometry args={[0.014, 0.014, totalH * 0.92, 8]} />
+            <meshStandardMaterial color="#D4A037" metalness={0.88} roughness={0.22} />
+          </mesh>
+        ))}
+      </group>
+
       {Array.from({ length: layers }, (_, idx) => (
         <group key={idx} position={[0, idx * 0.21 + 0.1, 0]}>
+          {/* Outer Glass/Acrylic Cutaway Wall */}
           <mesh castShadow receiveShadow>
-            <cylinderGeometry args={[0.44, 0.44, 0.16, 32]} />
+            <cylinderGeometry args={[0.44, 0.44, 0.16, 32, 1, true]} />
             <meshStandardMaterial
               color={color}
-              roughness={translucent ? 0.14 : 0.24}
-              metalness={translucent ? 0.18 : 0.72}
-              transparent={translucent}
-              opacity={translucent ? 0.68 : 1}
+              roughness={0.14}
+              metalness={0.22}
+              transparent
+              opacity={translucent ? 0.3 : 0.38}
+              depthWrite={false}
+              side={THREE.DoubleSide}
               emissive={glowColor || '#000000'}
-              emissiveIntensity={glowColor ? 0.32 : 0}
+              emissiveIntensity={glowColor ? 0.18 : 0}
               envMapIntensity={1.4}
             />
           </mesh>
+          {/* Interior B-Tree Index Platter Disc */}
+          <mesh position={[0, -0.055, 0]}>
+            <cylinderGeometry args={[0.37, 0.37, 0.018, 28]} />
+            <meshStandardMaterial color="#1E293B" metalness={0.78} roughness={0.25} />
+          </mesh>
+          {/* Machined Top & Bottom Structural Rings */}
           <mesh position={[0, 0.082, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.38, 0.43, 32]} />
-            <meshStandardMaterial color={ringColor} roughness={0.22} metalness={0.85} />
+            <ringGeometry args={[0.38, 0.44, 32]} />
+            <meshStandardMaterial color={ringColor} roughness={0.22} metalness={0.85} side={THREE.DoubleSide} />
           </mesh>
           <mesh position={[0.36, 0, 0.24]}>
             <sphereGeometry args={[0.02, 8, 8]} />
@@ -1313,6 +1372,228 @@ export function DatabaseDrum3D({
           </mesh>
         </group>
       ))}
+    </group>
+  );
+}
+
+/* ============================================================================
+   INTERIOR PEOPLE, LAPTOPS, WORKSTATIONS & CONFERENCE FURNITURE
+   ============================================================================ */
+export function LaptopUnit({
+  position = [0, 0, 0],
+  rotationY = 0,
+  scale = 1,
+}: {
+  position?: [number, number, number];
+  rotationY?: number;
+  scale?: number;
+}) {
+  const tex = React.useMemo(() => getLaptopScreenTexture(), []);
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      {/* Aluminum Base + Keyboard Recess */}
+      <ChamferedBox args={[0.34, 0.016, 0.24]} position={[0, 0.008, 0]} color="#9CA3AF" bevel={0.003} metalness={0.75} roughness={0.28} />
+      <mesh position={[0, 0.017, -0.02]}>
+        <boxGeometry args={[0.29, 0.003, 0.12]} />
+        <meshStandardMaterial color="#1E242B" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0.017, 0.075]}>
+        <boxGeometry args={[0.1, 0.002, 0.055]} />
+        <meshStandardMaterial color="#64748B" roughness={0.4} />
+      </mesh>
+      {/* Hinged Lid + Crisp Live Screen */}
+      <group position={[0, 0.016, -0.115]} rotation={[-0.3, 0, 0]}>
+        <ChamferedBox args={[0.34, 0.22, 0.01]} position={[0, 0.11, 0]} color="#64748B" bevel={0.002} metalness={0.75} roughness={0.28} />
+        <TexturedScreen size={[0.31, 0.19]} position={[0, 0.11, 0.007]} texture={tex} emissiveIntensity={0.65} />
+      </group>
+    </group>
+  );
+}
+
+export function SculptedPerson({
+  position = [0, 0, 0],
+  rotationY = 0,
+  pose = 'seated',
+  role = 'operator',
+  scale = 1,
+}: {
+  position?: [number, number, number];
+  rotationY?: number;
+  pose?: 'seated' | 'standing';
+  role?: 'operator' | 'officer' | 'commander' | 'citizen';
+  scale?: number;
+}) {
+  const jacket =
+    role === 'officer'
+      ? '#1E3A5F'
+      : role === 'commander'
+        ? '#334155'
+        : role === 'citizen'
+          ? '#B45309'
+          : '#0F766E';
+  const pants = role === 'citizen' ? '#374151' : '#1E293B';
+  const skin = '#C68B63';
+  const hair = '#1C1917';
+
+  if (pose === 'seated') {
+    return (
+      <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+        {/* Seated Thighs + Shins */}
+        {[-0.075, 0.075].map((lx, i) => (
+          <group key={i} position={[lx, 0.44, -0.12]}>
+            <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+              <cylinderGeometry args={[0.055, 0.05, 0.34, 10]} />
+              <meshStandardMaterial color={pants} roughness={0.75} />
+            </mesh>
+            <mesh position={[0, -0.19, -0.16]} castShadow>
+              <cylinderGeometry args={[0.048, 0.04, 0.38, 10]} />
+              <meshStandardMaterial color={pants} roughness={0.75} />
+            </mesh>
+          </group>
+        ))}
+        {/* Torso */}
+        <ChamferedBox args={[0.3, 0.42, 0.17]} position={[0, 0.67, 0]} color={jacket} bevel={0.03} roughness={0.68} />
+        {/* Head + Hair */}
+        <mesh position={[0, 0.99, 0]} castShadow>
+          <sphereGeometry args={[0.105, 14, 14]} />
+          <meshStandardMaterial color={skin} roughness={0.65} />
+        </mesh>
+        <mesh position={[0, 1.04, 0.02]}>
+          <sphereGeometry args={[0.106, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+          <meshStandardMaterial color={hair} roughness={0.85} />
+        </mesh>
+        {/* Arms Reaching Forward to Keyboard / Laptop */}
+        {[-0.17, 0.17].map((ax, i) => (
+          <mesh key={i} position={[ax, 0.72, -0.16]} rotation={[1.15, 0, i === 0 ? -0.14 : 0.14]} castShadow>
+            <cylinderGeometry args={[0.038, 0.034, 0.36, 8]} />
+            <meshStandardMaterial color={jacket} roughness={0.7} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      {/* Standing Legs */}
+      {[-0.075, 0.075].map((lx, i) => (
+        <mesh key={i} position={[lx, 0.38, 0]} castShadow>
+          <cylinderGeometry args={[0.055, 0.044, 0.76, 10]} />
+          <meshStandardMaterial color={pants} roughness={0.78} />
+        </mesh>
+      ))}
+      {/* Torso */}
+      <ChamferedBox args={[0.31, 0.46, 0.17]} position={[0, 0.98, 0]} color={jacket} bevel={0.03} roughness={0.68} />
+      {/* Officer Badge / ID Tag */}
+      {role !== 'citizen' && (
+        <mesh position={[0.08, 1.06, -0.09]}>
+          <boxGeometry args={[0.05, 0.04, 0.01]} />
+          <meshStandardMaterial color="#D4A037" metalness={0.85} roughness={0.25} />
+        </mesh>
+      )}
+      {/* Head + Cap/Hair */}
+      <mesh position={[0, 1.33, 0]} castShadow>
+        <sphereGeometry args={[0.105, 14, 14]} />
+        <meshStandardMaterial color={skin} roughness={0.65} />
+      </mesh>
+      <mesh position={[0, 1.38, 0.01]}>
+        <sphereGeometry args={[0.107, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+        <meshStandardMaterial color={role === 'officer' ? '#1E3A5F' : hair} roughness={0.8} />
+      </mesh>
+      {/* Arms */}
+      {[-0.19, 0.19].map((ax, i) => (
+        <mesh key={i} position={[ax, 0.95, 0]} rotation={[0, 0, i === 0 ? 0.1 : -0.1]} castShadow>
+          <cylinderGeometry args={[0.04, 0.034, 0.44, 8]} />
+          <meshStandardMaterial color={jacket} roughness={0.7} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+export function InteriorWorkstationDesk({
+  position = [0, 0, 0],
+  rotationY = 0,
+  scale = 1,
+  dualMonitor = false,
+  withPerson = true,
+  role = 'operator',
+}: {
+  position?: [number, number, number];
+  rotationY?: number;
+  scale?: number;
+  dualMonitor?: boolean;
+  withPerson?: boolean;
+  role?: 'operator' | 'officer' | 'commander' | 'citizen';
+}) {
+  const screenTex = React.useMemo(() => getLaptopScreenTexture(), []);
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      {/* Steel Desk Frame & Laminate Top */}
+      {[[-0.48, -0.24], [0.48, -0.24], [-0.48, 0.24], [0.48, 0.24]].map(([lx, lz], i) => (
+        <mesh key={i} position={[lx, 0.36, lz]}>
+          <boxGeometry args={[0.04, 0.72, 0.04]} />
+          <meshStandardMaterial color="#64748B" metalness={0.75} roughness={0.35} />
+        </mesh>
+      ))}
+      <ChamferedBox args={[1.08, 0.04, 0.58]} position={[0, 0.74, 0]} color="#D6CFC2" bevel={0.008} roughness={0.55} />
+
+      {/* Desktop Computer Tower + Monitors OR Laptop */}
+      {dualMonitor ? (
+        <group position={[0, 0.76, -0.14]}>
+          <ChamferedBox args={[0.14, 0.32, 0.32]} position={[0.42, 0.16, 0.06]} color="#1E242B" bevel={0.008} metalness={0.5} />
+          {[-0.2, 0.16].map((mx, mi) => (
+            <group key={mi} position={[mx, 0.22, 0]} rotation={[0, mi === 0 ? 0.12 : -0.12, 0]}>
+              <mesh><boxGeometry args={[0.33, 0.21, 0.018]} /><meshStandardMaterial color="#111827" /></mesh>
+              <TexturedScreen size={[0.3, 0.18]} position={[0, 0, 0.012]} texture={screenTex} emissiveIntensity={0.65} />
+              <mesh position={[0, -0.14, -0.02]}><boxGeometry args={[0.04, 0.1, 0.02]} /><meshStandardMaterial color="#64748B" metalness={0.8} /></mesh>
+            </group>
+          ))}
+          <mesh position={[-0.02, 0.01, 0.2]}><boxGeometry args={[0.28, 0.012, 0.09]} /><meshStandardMaterial color="#1E293B" /></mesh>
+        </group>
+      ) : (
+        <LaptopUnit position={[-0.05, 0.76, -0.04]} />
+      )}
+
+      {/* Coffee Mug on Desk */}
+      <mesh position={[-0.38, 0.79, 0.12]}>
+        <cylinderGeometry args={[0.032, 0.028, 0.065, 10]} />
+        <meshStandardMaterial color="#B45309" roughness={0.35} />
+      </mesh>
+
+      {/* Swivel Chair + Seated Person */}
+      <group position={[0, 0, 0.48]}>
+        <mesh position={[0, 0.22, 0]}><cylinderGeometry args={[0.025, 0.025, 0.36, 8]} /><meshStandardMaterial color="#475569" metalness={0.8} /></mesh>
+        <ChamferedBox args={[0.36, 0.05, 0.34]} position={[0, 0.41, 0]} color="#1E293B" bevel={0.01} />
+        <ChamferedBox args={[0.34, 0.4, 0.05]} position={[0, 0.64, 0.16]} color="#1E293B" bevel={0.01} />
+        {withPerson && <SculptedPerson position={[0, 0, 0.02]} pose="seated" role={role} />}
+      </group>
+    </group>
+  );
+}
+
+export function ConferenceTableSet({
+  position = [0, 0, 0],
+  rotationY = 0,
+  scale = 1,
+}: {
+  position?: [number, number, number];
+  rotationY?: number;
+  scale?: number;
+}) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      <ChamferedBox args={[1.65, 0.05, 0.85]} position={[0, 0.74, 0]} color="#785A3C" bevel={0.015} roughness={0.48} />
+      {[[-0.6, -0.25], [0.6, -0.25], [-0.6, 0.25], [0.6, 0.25]].map(([lx, lz], i) => (
+        <mesh key={i} position={[lx, 0.36, lz]}><boxGeometry args={[0.06, 0.72, 0.06]} /><meshStandardMaterial color="#334155" metalness={0.8} /></mesh>
+      ))}
+      {/* Laptops + Seated Commanders around Table */}
+      <LaptopUnit position={[-0.4, 0.765, -0.18]} rotationY={Math.PI} scale={0.85} />
+      <LaptopUnit position={[0.4, 0.765, -0.18]} rotationY={Math.PI} scale={0.85} />
+      <LaptopUnit position={[0, 0.765, 0.18]} rotationY={0} scale={0.85} />
+      <SculptedPerson position={[-0.4, 0, -0.62]} rotationY={Math.PI} pose="seated" role="commander" />
+      <SculptedPerson position={[0.4, 0, -0.62]} rotationY={Math.PI} pose="seated" role="officer" />
+      <SculptedPerson position={[0, 0, 0.62]} rotationY={0} pose="seated" role="commander" />
     </group>
   );
 }

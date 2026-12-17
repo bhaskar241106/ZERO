@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { RotateCcw, X, ZoomIn } from 'lucide-react';
+import { X, ZoomIn } from 'lucide-react';
 import type { ScenarioAssetSet, ScenarioId } from './assetManifest';
 
 interface FinaleCollageStageProps {
@@ -115,7 +115,6 @@ export const FinaleCollageStage: React.FC<FinaleCollageStageProps> = ({
 interface ArchivalCollageModalProps {
   scenarios: ScenarioAssetSet[];
   onClose: () => void;
-  onReplayIntro: () => void;
 }
 
 /**
@@ -125,7 +124,6 @@ interface ArchivalCollageModalProps {
 export const ArchivalCollageModal: React.FC<ArchivalCollageModalProps> = ({
   scenarios,
   onClose,
-  onReplayIntro,
 }) => {
   const [filter, setFilter] = React.useState<'all' | 'papers' | ScenarioId>('all');
   const [lightbox, setLightbox] = React.useState<{ url: string; title: string; subtitle: string } | null>(null);
@@ -194,14 +192,6 @@ export const ArchivalCollageModal: React.FC<ArchivalCollageModalProps> = ({
         </div>
 
         <div className="flex items-center gap-2 font-mono text-[10px]">
-          <button
-            type="button"
-            onClick={onReplayIntro}
-            className="px-2.5 py-1 border border-[#B45309] bg-[#FEF3C7]/60 hover:bg-[#FEF3C7] text-[#92400E] font-bold inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>REPLAY 10.5S INTRO</span>
-          </button>
           <button
             type="button"
             onClick={onClose}

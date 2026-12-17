@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { Activity, AlertTriangle, ChevronLeft, ChevronRight, Grid, Maximize2, Newspaper, Volume2, VolumeX, X } from 'lucide-react';
 import { ThemeProvider, useTheme } from './theme';
-import { HeroPreloader } from './components/intro/HeroPreloader';
 import { ArchivalCollageModal } from './components/intro/ArchivalCollageBoard';
 import { getIntroScenarioAssets } from './components/intro/assetManifest';
 import {
@@ -53,12 +52,10 @@ function AppShell({
   initialSlide,
   initialExplode,
   captureMode,
-  onReplayIntro,
 }: {
   initialSlide: number;
   initialExplode: boolean;
   captureMode: boolean;
-  onReplayIntro: () => void;
 }) {
   const { tokens } = useTheme();
 
@@ -511,10 +508,6 @@ function AppShell({
         <ArchivalCollageModal
           scenarios={collageScenarios}
           onClose={() => setCollageOpen(false)}
-          onReplayIntro={() => {
-            setCollageOpen(false);
-            onReplayIntro();
-          }}
         />
       )}
     </div>
@@ -526,14 +519,6 @@ export default function App() {
   const initialSlide = Math.max(1, Math.min(11, Number(params.get('slide')) || 1));
   const initialExplode = params.get('explode') === '1';
   const captureMode = params.get('capture') === '1';
-  const skipIntro = captureMode || params.get('intro') === '0';
-  const [introDone, setIntroDone] = React.useState(skipIntro);
-  const [replayKey, setReplayKey] = React.useState(0);
-
-  const handleReplayIntro = React.useCallback(() => {
-    setIntroDone(false);
-    setReplayKey((k) => k + 1);
-  }, []);
 
   return (
     <ThemeProvider>
@@ -541,15 +526,7 @@ export default function App() {
         initialSlide={initialSlide}
         initialExplode={initialExplode}
         captureMode={captureMode}
-        onReplayIntro={handleReplayIntro}
       />
-      {!introDone && (
-        <HeroPreloader
-          key={replayKey}
-          bypass={skipIntro && replayKey === 0}
-          onComplete={() => setIntroDone(true)}
-        />
-      )}
     </ThemeProvider>
   );
 }
