@@ -42,7 +42,7 @@ export const PhotoDump: React.FC<PhotoDumpProps> = ({
             }}
             className="absolute opacity-0 select-none"
           >
-            <div className="relative p-1.5 sm:p-2 bg-[#F2EAE0] border border-[#B5A48B]/60 shadow-[0_18px_42px_-10px_rgba(0,0,0,0.82),0_4px_12px_rgba(0,0,0,0.45)]">
+            <div className="relative p-1.5 sm:p-2 bg-[#FAF6EE] border border-[#B5A48B]/75 shadow-[0_14px_30px_-8px_rgba(32,24,16,0.32),0_3px_8px_rgba(32,24,16,0.16)]">
               <img
                 src={photo.url}
                 alt={photo.label}

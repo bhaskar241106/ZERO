@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-export type ThemeMode = 'dark' | 'light';
+export type ThemeMode = 'light';
 
 export interface ThemeTokens {
   mode: ThemeMode;
@@ -27,87 +27,44 @@ export interface ThemeTokens {
   overlayCardBg: string;
 }
 
-export const DARK_TOKENS: ThemeTokens = {
-  mode: 'dark',
-  appBg: '#0B0F17',
-  headerBg: '#101622',
-  panelBg: '#131A28',
-  cardBg: '#172030',
-  cardHoverBg: '#1E293E',
-  border: '#26324A',
-  borderStrong: '#384A6B',
-  textPrimary: '#F4F7FC',
-  textSecondary: '#A8B5CC',
-  textMuted: '#7B8AA4',
-  accentAmber: '#F59E0B',
-  accentBlue: '#38BDF8',
-  accentEmerald: '#10B981',
-  accentCrimson: '#EF4444',
-  canvasBg: '#0C111B',
-  gridCell: '#192336',
-  gridSection: '#2A3A57',
-  pinBg: 'rgba(13, 18, 30, 0.94)',
-  pinText: '#F8FAFC',
-  pinActiveBg: 'rgba(245, 158, 11, 0.25)',
-  overlayCardBg: 'rgba(15, 22, 35, 0.93)',
-};
-
 export const LIGHT_TOKENS: ThemeTokens = {
   mode: 'light',
-  appBg: '#EEF2F7',
-  headerBg: '#FFFFFF',
-  panelBg: '#F8FAFC',
+  appBg: '#F2F1ED',
+  headerBg: '#FAF9F6',
+  panelBg: '#F7F5F0',
   cardBg: '#FFFFFF',
-  cardHoverBg: '#F1F5F9',
-  border: '#CBD5E1',
-  borderStrong: '#94A3B8',
-  textPrimary: '#0F172A',
-  textSecondary: '#334155',
-  textMuted: '#64748B',
-  accentAmber: '#D97706',
-  accentBlue: '#0284C7',
-  accentEmerald: '#059669',
-  accentCrimson: '#DC2626',
-  canvasBg: '#E7EDF5',
-  gridCell: '#D3DCE8',
-  gridSection: '#AEBCD0',
+  cardHoverBg: '#F0EDE6',
+  border: '#D6D2C9',
+  borderStrong: '#AFA89B',
+  textPrimary: '#16181D',
+  textSecondary: '#3E434D',
+  textMuted: '#6D727D',
+  accentAmber: '#B45309',
+  accentBlue: '#0369A1',
+  accentEmerald: '#0F766E',
+  accentCrimson: '#B91C1C',
+  canvasBg: '#E6E8EC',
+  gridCell: '#D4D8E0',
+  gridSection: '#B4BCC8',
   pinBg: 'rgba(255, 255, 255, 0.96)',
-  pinText: '#0F172A',
-  pinActiveBg: 'rgba(217, 119, 6, 0.16)',
-  overlayCardBg: 'rgba(255, 255, 255, 0.94)',
+  pinText: '#16181D',
+  pinActiveBg: '#FEF3C7',
+  overlayCardBg: 'rgba(250, 249, 246, 0.96)',
 };
 
 interface ThemeContextValue {
   theme: ThemeMode;
   tokens: ThemeTokens;
-  toggleTheme: () => void;
-  setTheme: (mode: ThemeMode) => void;
 }
 
 const ThemeContext = React.createContext<ThemeContextValue>({
-  theme: 'dark',
-  tokens: DARK_TOKENS,
-  toggleTheme: () => {},
-  setTheme: () => {},
+  theme: 'light',
+  tokens: LIGHT_TOKENS,
 });
 
-export function ThemeProvider({
-  initialTheme = 'dark',
-  children,
-}: {
-  initialTheme?: ThemeMode;
-  children: React.ReactNode;
-}) {
-  const [theme, setTheme] = React.useState<ThemeMode>(initialTheme);
-
-  const toggleTheme = React.useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
-
-  const tokens = theme === 'light' ? LIGHT_TOKENS : DARK_TOKENS;
-
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
-    <ThemeContext.Provider value={{ theme, tokens, toggleTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme: 'light', tokens: LIGHT_TOKENS }}>
       {children}
     </ThemeContext.Provider>
   );

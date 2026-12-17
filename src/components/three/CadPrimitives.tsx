@@ -354,13 +354,13 @@ export function CalloutPin({
             borderColor: active ? tokens.textPrimary : color,
             background: active ? tokens.pinActiveBg : tokens.pinBg,
           }}
-          className="px-2 py-0.5 border text-left whitespace-nowrap shadow-lg backdrop-blur-sm cursor-pointer transition-transform hover:scale-105"
+          className="px-2 py-0.5 border text-left whitespace-nowrap shadow-sm cursor-pointer transition-transform hover:scale-105"
         >
           <div className="font-mono text-[9px] font-bold tracking-wider uppercase leading-tight" style={{ color: tokens.pinText }}>
             {label}
           </div>
           {sub && (
-            <div className="font-mono text-[7.5px] font-semibold tracking-wide leading-tight" style={{ color }}>
+            <div className="font-mono text-[7.5px] font-semibold tracking-wide leading-tight" style={{ color: tokens.textSecondary }}>
               {sub}
             </div>
           )}

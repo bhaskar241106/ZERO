@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Grid, Environment, Lightformer, ContactShadows, Line } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { RotateCcw, Layers, Tag, Orbit, Sun, Moon, ZoomIn, ZoomOut, Grid3X3, Film, Maximize2 } from 'lucide-react';
+import { RotateCcw, Layers, Tag, Orbit, ZoomIn, ZoomOut, Grid3X3, Film, Maximize2 } from 'lucide-react';
 import { useTheme } from '../../theme';
 import {
   playCameraGlide,
@@ -332,8 +332,7 @@ export function SceneToolbar({
   badge?: string;
   extra?: React.ReactNode;
 }) {
-  const { theme, tokens, toggleTheme } = useTheme();
-  const isLight = theme === 'light';
+  const { tokens } = useTheme();
 
   return (
     <div
@@ -358,7 +357,7 @@ export function SceneToolbar({
               }}
               style={{
                 borderColor: active ? tokens.accentAmber : tokens.borderStrong,
-                backgroundColor: active ? (isLight ? 'rgba(217,119,6,0.14)' : 'rgba(245,158,11,0.16)') : tokens.cardBg,
+                backgroundColor: active ? 'rgba(180,83,9,0.1)' : tokens.cardBg,
                 color: active ? tokens.accentAmber : tokens.textSecondary,
               }}
               className="px-2 py-1 border font-bold transition-colors cursor-pointer"
@@ -408,7 +407,7 @@ export function SceneToolbar({
             aria-pressed={autoRotate}
             style={{
               borderColor: autoRotate ? tokens.accentBlue : tokens.borderStrong,
-              backgroundColor: autoRotate ? (isLight ? 'rgba(2,132,199,0.12)' : 'rgba(56,189,248,0.15)') : tokens.cardBg,
+              backgroundColor: autoRotate ? 'rgba(3,105,161,0.1)' : tokens.cardBg,
               color: autoRotate ? tokens.accentBlue : tokens.textSecondary,
             }}
             className="px-2 py-1 border inline-flex items-center gap-1 transition-colors cursor-pointer"
@@ -424,7 +423,7 @@ export function SceneToolbar({
             aria-pressed={showGrid}
             style={{
               borderColor: showGrid ? tokens.accentBlue : tokens.borderStrong,
-              backgroundColor: showGrid ? (isLight ? 'rgba(2,132,199,0.12)' : 'rgba(56,189,248,0.15)') : tokens.cardBg,
+              backgroundColor: showGrid ? 'rgba(3,105,161,0.1)' : tokens.cardBg,
               color: showGrid ? tokens.accentBlue : tokens.textSecondary,
             }}
             className="px-2 py-1 border inline-flex items-center gap-1 transition-colors cursor-pointer"
@@ -441,7 +440,7 @@ export function SceneToolbar({
             style={{
               borderColor: cinematicTour ? tokens.accentAmber : tokens.borderStrong,
               backgroundColor: cinematicTour ? tokens.accentAmber : tokens.cardBg,
-              color: cinematicTour ? (isLight ? '#FFFFFF' : '#0B0F17') : tokens.accentAmber,
+              color: cinematicTour ? '#FFFFFF' : tokens.accentAmber,
             }}
             className="px-2 py-1 border inline-flex items-center gap-1 transition-colors cursor-pointer font-bold"
             title="Auto-loop cinematic camera tour across every model [C]"
@@ -456,7 +455,7 @@ export function SceneToolbar({
             onClick={onResetOverview}
             style={{
               borderColor: tokens.accentEmerald,
-              backgroundColor: isLight ? 'rgba(5,150,105,0.12)' : 'rgba(16,185,129,0.14)',
+              backgroundColor: 'rgba(15,118,110,0.1)',
               color: tokens.accentEmerald,
             }}
             className="px-2 py-1 border inline-flex items-center gap-1 transition-colors cursor-pointer font-bold"
@@ -473,9 +472,9 @@ export function SceneToolbar({
         {badge && (
           <span
             style={{
-              borderColor: tokens.accentBlue,
-              backgroundColor: isLight ? 'rgba(2,132,199,0.1)' : 'rgba(56,189,248,0.12)',
-              color: tokens.accentBlue,
+              borderColor: tokens.borderStrong,
+              backgroundColor: tokens.panelBg,
+              color: tokens.textSecondary,
             }}
             className="px-2 py-0.5 border uppercase tracking-wider font-semibold"
           >
@@ -492,7 +491,7 @@ export function SceneToolbar({
             aria-pressed={exploded}
             style={{
               borderColor: exploded ? tokens.accentAmber : tokens.borderStrong,
-              backgroundColor: exploded ? (isLight ? 'rgba(217,119,6,0.14)' : 'rgba(245,158,11,0.16)') : tokens.cardBg,
+              backgroundColor: exploded ? 'rgba(180,83,9,0.1)' : tokens.cardBg,
               color: exploded ? tokens.accentAmber : tokens.textSecondary,
             }}
             className="px-2 py-1 border inline-flex items-center gap-1 transition-colors cursor-pointer font-semibold"
@@ -508,7 +507,7 @@ export function SceneToolbar({
             aria-pressed={showLabels}
             style={{
               borderColor: showLabels ? tokens.accentEmerald : tokens.borderStrong,
-              backgroundColor: showLabels ? (isLight ? 'rgba(5,150,105,0.12)' : 'rgba(16,185,129,0.14)') : tokens.cardBg,
+              backgroundColor: showLabels ? 'rgba(15,118,110,0.1)' : tokens.cardBg,
               color: showLabels ? tokens.accentEmerald : tokens.textSecondary,
             }}
             className="px-2 py-1 border inline-flex items-center gap-1 transition-colors cursor-pointer font-semibold"
@@ -517,31 +516,17 @@ export function SceneToolbar({
             <span>PINS</span>
           </button>
         )}
-        <button
-          type="button"
-          onClick={toggleTheme}
-          style={{
-            borderColor: tokens.borderStrong,
-            backgroundColor: tokens.cardBg,
-            color: tokens.textPrimary,
-          }}
-          className="px-2 py-1 border inline-flex items-center gap-1 transition-colors cursor-pointer font-semibold"
-          title="Switch Light / Dark Studio Theme"
-        >
-          {isLight ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3 text-amber-400" />}
-          <span>{isLight ? 'DARK' : 'LIGHT'}</span>
-        </button>
       </div>
     </div>
   );
 }
 
-function AutoCadAxisGuides({ size, isLight }: { size: number; isLight: boolean }) {
+function AutoCadAxisGuides({ size }: { size: number }) {
   const half = size * 0.46;
   return (
     <group position={[0, -0.01, 0]}>
-      <Line points={[[-half, 0, 0], [half, 0, 0]]} color="#EF4444" lineWidth={0.9} transparent opacity={isLight ? 0.45 : 0.35} />
-      <Line points={[[0, 0, -half], [0, 0, half]]} color="#10B981" lineWidth={0.9} transparent opacity={isLight ? 0.45 : 0.35} />
+      <Line points={[[-half, 0, 0], [half, 0, 0]]} color="#B91C1C" lineWidth={0.9} transparent opacity={0.45} />
+      <Line points={[[0, 0, -half], [0, 0, half]]} color="#0F766E" lineWidth={0.9} transparent opacity={0.45} />
     </group>
   );
 }
@@ -551,9 +536,7 @@ export function CadViewportCanvas({
   fov = 33,
   children,
   gridSize = 28,
-  studioTone,
   showGrid = false,
-  studioFloorColor,
   hideFloor = false,
 }: {
   cameraPosition: [number, number, number];
@@ -565,14 +548,9 @@ export function CadViewportCanvas({
   studioFloorColor?: string;
   hideFloor?: boolean;
 }) {
-  const { theme, tokens } = useTheme();
-  const effectiveLight = studioTone ? studioTone === 'light' : theme === 'light';
-  const bg = studioTone
-    ? effectiveLight
-      ? '#E4E7EC'
-      : '#171A20'
-    : tokens.canvasBg;
-  const floorCol = studioFloorColor || (effectiveLight ? '#DCDEE2' : '#1B1F26');
+  const { tokens } = useTheme();
+  const bg = tokens.canvasBg;
+  const floorCol = '#DCDFE4';
 
   return (
     <WebGLErrorBoundary
@@ -594,31 +572,31 @@ export function CadViewportCanvas({
           preserveDrawingBuffer: true,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: effectiveLight ? 1.05 : 1.15,
+          toneMappingExposure: 1.05,
         }}
         style={{ background: bg }}
       >
         <color attach="background" args={[bg]} />
         <fog attach="fog" args={[bg, 28, 72]} />
 
-        {/* Real Architectural / Product Studio HDRI Softbox Rig */}
+        {/* Architectural Light Studio HDRI Softbox Rig */}
         <Environment resolution={256} frames={1}>
-          <Lightformer form="rect" intensity={effectiveLight ? 2.8 : 2.5} color="#FFFFFF" position={[0, 14, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[22, 12, 1]} />
-          <Lightformer form="rect" intensity={effectiveLight ? 1.8 : 2.0} color="#E6F0FA" position={[-14, 6, -6]} rotation={[0, Math.PI / 2.6, 0]} scale={[16, 7, 1]} />
-          <Lightformer form="rect" intensity={effectiveLight ? 1.6 : 1.9} color="#FFF3DC" position={[14, 6, 8]} rotation={[0, -Math.PI / 2.6, 0]} scale={[14, 6, 1]} />
+          <Lightformer form="rect" intensity={2.8} color="#FFFFFF" position={[0, 14, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[22, 12, 1]} />
+          <Lightformer form="rect" intensity={1.8} color="#E6F0FA" position={[-14, 6, -6]} rotation={[0, Math.PI / 2.6, 0]} scale={[16, 7, 1]} />
+          <Lightformer form="rect" intensity={1.6} color="#FFF3DC" position={[14, 6, 8]} rotation={[0, -Math.PI / 2.6, 0]} scale={[14, 6, 1]} />
           <Lightformer form="rect" intensity={1.1} color="#D8E4F0" position={[0, 4, -14]} rotation={[0, 0, 0]} scale={[16, 5, 1]} />
           <Lightformer form="rect" intensity={0.7} color="#CBD5E1" position={[0, -5, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[22, 22, 1]} />
         </Environment>
 
-        <ambientLight intensity={effectiveLight ? 0.55 : 0.34} color={effectiveLight ? '#FFFFFF' : '#DDE6F0'} />
+        <ambientLight intensity={0.55} color="#FFFFFF" />
         <hemisphereLight
-          intensity={effectiveLight ? 0.65 : 0.42}
-          color={effectiveLight ? '#F8FAFC' : '#C8DCF0'}
-          groundColor={effectiveLight ? '#9CA3AF' : '#181C22'}
+          intensity={0.65}
+          color="#F8FAFC"
+          groundColor="#9CA3AF"
         />
         <directionalLight
           position={[12, 18, 11]}
-          intensity={effectiveLight ? 1.85 : 2.15}
+          intensity={1.85}
           color="#FFFBF2"
           castShadow
           shadow-mapSize={[2048, 2048]}
@@ -630,29 +608,29 @@ export function CadViewportCanvas({
           shadow-camera-far={48}
           shadow-bias={-0.00025}
         />
-        <directionalLight position={[-11, 9, -10]} intensity={effectiveLight ? 0.55 : 0.72} color="#B8D4F5" />
+        <directionalLight position={[-11, 9, -10]} intensity={0.55} color="#B8D4F5" />
 
         {/* Real Studio Cyclorama Floor (No Floating Void) */}
         {!hideFloor && (
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, 0]} receiveShadow>
             <circleGeometry args={[48, 64]} />
-            <meshStandardMaterial color={floorCol} roughness={effectiveLight ? 0.88 : 0.78} metalness={0.05} />
+            <meshStandardMaterial color={floorCol} roughness={0.88} metalness={0.05} />
           </mesh>
         )}
 
         <ContactShadows
           position={[0, -0.015, 0]}
-          opacity={effectiveLight ? 0.34 : 0.58}
+          opacity={0.34}
           scale={gridSize}
           blur={1.8}
           far={14}
           resolution={512}
-          color={effectiveLight ? '#334155' : '#000000'}
+          color="#334155"
         />
 
         {showGrid && (
           <>
-            <AutoCadAxisGuides size={gridSize} isLight={effectiveLight} />
+            <AutoCadAxisGuides size={gridSize} />
             <Grid
               args={[gridSize, gridSize]}
               position={[0, -0.012, 0]}
@@ -690,8 +668,7 @@ export function SpecOverlayCard<T extends { id: string | number; code: string; n
   accentColor?: string;
   maxWidth?: number;
 }) {
-  const { theme, tokens } = useTheme();
-  const isLight = theme === 'light';
+  const { tokens } = useTheme();
   const active = items.find((it) => it.id === activeId) || items[0];
   const accent = accentColor || tokens.accentAmber;
 
@@ -702,7 +679,7 @@ export function SpecOverlayCard<T extends { id: string | number; code: string; n
         borderColor: tokens.borderStrong,
         backgroundColor: tokens.overlayCardBg,
       }}
-      className="pointer-events-auto absolute bottom-3 left-3 border backdrop-blur-md p-3 shadow-xl transition-colors"
+      className="pointer-events-auto absolute bottom-3 left-3 border p-3 shadow-md transition-colors"
     >
       <div className="flex items-center justify-between gap-3 mb-1.5">
         <span className="font-mono text-[10px] font-bold tracking-wider" style={{ color: accent }}>
@@ -719,7 +696,7 @@ export function SpecOverlayCard<T extends { id: string | number; code: string; n
                 style={{
                   borderColor: isSel ? accent : tokens.borderStrong,
                   backgroundColor: isSel ? accent : tokens.cardBg,
-                  color: isSel ? (isLight ? '#FFFFFF' : '#0B0F17') : tokens.textSecondary,
+                  color: isSel ? '#FFFFFF' : tokens.textSecondary,
                 }}
                 className="w-5 h-5 font-mono text-[9.5px] font-bold border cursor-pointer transition-colors"
               >

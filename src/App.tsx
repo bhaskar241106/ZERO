@@ -1,7 +1,9 @@
 import * as React from 'react';
-import { Activity, AlertTriangle, ChevronLeft, ChevronRight, Grid, Maximize2, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
-import { ThemeProvider, useTheme, type ThemeMode } from './theme';
+import { Activity, AlertTriangle, ChevronLeft, ChevronRight, Grid, Maximize2, Newspaper, Volume2, VolumeX, X } from 'lucide-react';
+import { ThemeProvider, useTheme } from './theme';
 import { HeroPreloader } from './components/intro/HeroPreloader';
+import { ArchivalCollageModal } from './components/intro/ArchivalCollageBoard';
+import { getIntroScenarioAssets } from './components/intro/assetManifest';
 import {
   initAudioUnlock,
   isSoundEnabled,
@@ -51,18 +53,21 @@ function AppShell({
   initialSlide,
   initialExplode,
   captureMode,
+  onReplayIntro,
 }: {
   initialSlide: number;
   initialExplode: boolean;
   captureMode: boolean;
+  onReplayIntro: () => void;
 }) {
-  const { theme, tokens, toggleTheme } = useTheme();
-  const isLight = theme === 'light';
+  const { tokens } = useTheme();
 
   const [current, setCurrent] = React.useState<number>(initialSlide);
   const [gridOpen, setGridOpen] = React.useState(false);
+  const [collageOpen, setCollageOpen] = React.useState(false);
   const [activeRouterId, setActiveRouterId] = React.useState<string>('tplink');
   const [soundOn, setSoundOn] = React.useState<boolean>(() => isSoundEnabled());
+  const collageScenarios = React.useMemo(() => getIntroScenarioAssets(), []);
 
   React.useEffect(() => {
     const unsubUnlock = initAudioUnlock();
@@ -125,24 +130,24 @@ function AppShell({
       if (e.key === 'ArrowRight') goTo(current + 1);
       else if (e.key === 'ArrowLeft') goTo(current - 1);
       else if (e.key.toLowerCase() === 'g') setGridOpen((v) => !v);
-      else if (e.key.toLowerCase() === 't') toggleTheme();
+      else if (e.key.toLowerCase() === 'a') setCollageOpen((v) => !v);
       else if (e.key.toLowerCase() === 'm') toggleSound();
       else if (e.key.toLowerCase() === 'f') {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
         else document.exitFullscreen?.();
-      } else if (e.key === 'Escape') setGridOpen(false);
+      } else if (e.key === 'Escape') {
+        setGridOpen(false);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [current, goTo, toggleTheme, toggleSound]);
+  }, [current, goTo, toggleSound]);
 
   const meta = SLIDES[current - 1];
 
   return (
     <div
-      className={`w-screen h-screen flex flex-col select-none overflow-hidden transition-colors ${
-        isLight ? 'cad-grid-bg-light' : 'cad-grid-bg'
-      }`}
+      className="w-screen h-screen flex flex-col select-none overflow-hidden cad-grid-bg-light"
       style={{ backgroundColor: tokens.appBg, color: tokens.textPrimary }}
     >
       {/* Top Progress Hairline */}
@@ -180,7 +185,7 @@ function AppShell({
                 style={{
                   borderColor: active ? tokens.accentAmber : tokens.border,
                   backgroundColor: active ? tokens.accentAmber : tokens.cardBg,
-                  color: active ? (isLight ? '#FFFFFF' : '#0B0F17') : tokens.textSecondary,
+                  color: active ? '#FFFFFF' : tokens.textSecondary,
                 }}
                 className="px-2 py-1 font-mono text-[10px] font-bold border transition-colors cursor-pointer"
               >
@@ -193,11 +198,25 @@ function AppShell({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
+            onClick={() => setCollageOpen(true)}
+            style={{
+              borderColor: tokens.accentAmber,
+              backgroundColor: 'rgba(180,83,9,0.08)',
+              color: tokens.accentAmber,
+            }}
+            className="px-2.5 py-1 border font-mono text-[10px] font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#FEF3C7]"
+            title="View All 3 Newspaper Cuttings & Documentary Collage [A]"
+          >
+            <Newspaper className="w-3 h-3" />
+            <span>COLLAGE [A]</span>
+          </button>
+          <button
+            type="button"
             onClick={toggleSound}
             aria-pressed={soundOn}
             style={{
               borderColor: soundOn ? tokens.accentEmerald : tokens.borderStrong,
-              backgroundColor: soundOn ? (isLight ? 'rgba(5,150,105,0.1)' : 'rgba(16,185,129,0.14)') : tokens.cardBg,
+              backgroundColor: soundOn ? 'rgba(15,118,110,0.08)' : tokens.cardBg,
               color: soundOn ? tokens.accentEmerald : tokens.textSecondary,
             }}
             className="px-2.5 py-1 border font-mono text-[10px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
@@ -205,20 +224,6 @@ function AppShell({
           >
             {soundOn ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
             <span>{soundOn ? 'SOUND [M]' : 'MUTED [M]'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            style={{
-              borderColor: tokens.borderStrong,
-              backgroundColor: tokens.cardBg,
-              color: tokens.textPrimary,
-            }}
-            className="px-2.5 py-1 border font-mono text-[10px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            title="Toggle Light / Dark Theme [T]"
-          >
-            {isLight ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3 text-amber-400" />}
-            <span>{isLight ? 'DARK [T]' : 'LIGHT [T]'}</span>
           </button>
           <button
             type="button"
@@ -266,7 +271,7 @@ function AppShell({
                     className="inline-block px-2 py-0.5 border font-mono text-[9.5px] font-semibold mb-2.5"
                     style={{
                       borderColor: tokens.accentCrimson,
-                      backgroundColor: isLight ? 'rgba(220,38,38,0.08)' : 'rgba(239,68,68,0.12)',
+                      backgroundColor: 'rgba(185,28,28,0.06)',
                       color: tokens.accentCrimson,
                     }}
                   >
@@ -288,7 +293,7 @@ function AppShell({
                   className="border p-2.5"
                   style={{
                     borderColor: tokens.accentCrimson,
-                    backgroundColor: isLight ? 'rgba(220,38,38,0.05)' : 'rgba(239,68,68,0.08)',
+                    backgroundColor: 'rgba(185,28,28,0.04)',
                   }}
                 >
                   <div className="flex items-center gap-1.5 font-mono text-[9.5px] font-bold mb-1" style={{ color: tokens.accentCrimson }}>
@@ -318,11 +323,7 @@ function AppShell({
                         onClick={() => setActiveRouterId(hop.id)}
                         style={{
                           borderColor: isActive ? hop.color : tokens.border,
-                          backgroundColor: isActive
-                            ? isLight
-                              ? 'rgba(2,132,199,0.08)'
-                              : 'rgba(56,189,248,0.1)'
-                            : tokens.cardBg,
+                          backgroundColor: isActive ? 'rgba(3,105,161,0.06)' : tokens.cardBg,
                         }}
                         className="border p-2 text-left transition-colors cursor-pointer"
                       >
@@ -423,7 +424,7 @@ function AppShell({
         className="h-[34px] px-4 border-t flex items-center justify-between font-mono text-[10px] shrink-0 transition-colors"
         style={{ borderColor: tokens.border, backgroundColor: tokens.headerBg, color: tokens.textMuted }}
       >
-        <span>HERO // 3D ARCHITECTURE &amp; HARDWARE DOSSIER · CLICK ANY MODEL TO FOCUS · [C] CINEMATIC TOUR · [M] SOUND · [G] INDEX · [T] THEME</span>
+        <span>HERO // 3D ARCHITECTURE &amp; HARDWARE DOSSIER · CLICK ANY MODEL TO FOCUS · [C] CINEMATIC TOUR · [A] COLLAGE · [M] SOUND · [G] INDEX</span>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -454,8 +455,8 @@ function AppShell({
       {/* 11-Slide Overview Index Modal */}
       {gridOpen && (
         <div
-          className="fixed inset-0 z-50 backdrop-blur-sm p-8 flex flex-col"
-          style={{ backgroundColor: isLight ? 'rgba(238,242,247,0.95)' : 'rgba(11,15,23,0.95)' }}
+          className="fixed inset-0 z-50 p-8 flex flex-col"
+          style={{ backgroundColor: 'rgba(242,241,237,0.97)' }}
         >
           <div className="flex items-center justify-between border-b pb-3 mb-6" style={{ borderColor: tokens.border }}>
             <span className="font-mono text-xs font-bold tracking-wider" style={{ color: tokens.accentAmber }}>
@@ -484,13 +485,9 @@ function AppShell({
                   }}
                   style={{
                     borderColor: isCur ? tokens.accentAmber : tokens.border,
-                    backgroundColor: isCur
-                      ? isLight
-                        ? 'rgba(217,119,6,0.12)'
-                        : 'rgba(245,158,11,0.14)'
-                      : tokens.cardBg,
+                    backgroundColor: isCur ? '#FEF3C7' : tokens.cardBg,
                   }}
-                  className="p-3.5 border text-left transition-all cursor-pointer hover:brightness-110 flex flex-col justify-between gap-2"
+                  className="p-3.5 border text-left transition-all cursor-pointer hover:bg-[#FAF6EE] flex flex-col justify-between gap-2"
                 >
                   <div>
                     <div className="font-mono text-[10px] font-bold mb-1" style={{ color: tokens.accentAmber }}>
@@ -509,6 +506,17 @@ function AppShell({
           </div>
         </div>
       )}
+      {/* Permanent Press & Photo Collage Archive ("for further view also") */}
+      {collageOpen && (
+        <ArchivalCollageModal
+          scenarios={collageScenarios}
+          onClose={() => setCollageOpen(false)}
+          onReplayIntro={() => {
+            setCollageOpen(false);
+            onReplayIntro();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -519,14 +527,28 @@ export default function App() {
   const initialExplode = params.get('explode') === '1';
   const captureMode = params.get('capture') === '1';
   const skipIntro = captureMode || params.get('intro') === '0';
-  const initialTheme: ThemeMode = params.get('theme') === 'light' ? 'light' : 'dark';
   const [introDone, setIntroDone] = React.useState(skipIntro);
+  const [replayKey, setReplayKey] = React.useState(0);
+
+  const handleReplayIntro = React.useCallback(() => {
+    setIntroDone(false);
+    setReplayKey((k) => k + 1);
+  }, []);
 
   return (
-    <ThemeProvider initialTheme={initialTheme}>
-      <AppShell initialSlide={initialSlide} initialExplode={initialExplode} captureMode={captureMode} />
+    <ThemeProvider>
+      <AppShell
+        initialSlide={initialSlide}
+        initialExplode={initialExplode}
+        captureMode={captureMode}
+        onReplayIntro={handleReplayIntro}
+      />
       {!introDone && (
-        <HeroPreloader bypass={skipIntro} onComplete={() => setIntroDone(true)} />
+        <HeroPreloader
+          key={replayKey}
+          bypass={skipIntro && replayKey === 0}
+          onComplete={() => setIntroDone(true)}
+        />
       )}
     </ThemeProvider>
   );
