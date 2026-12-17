@@ -48,7 +48,7 @@ import {
   getSpectrumTexture,
   getTopoContourTexture,
 } from './ProceduralTextures';
-import { CadViewportCanvas, CameraRig, SceneToolbar, SpecOverlayCard, type CameraPreset } from './SceneShell';
+import { CadViewportCanvas, CameraRig, SceneToolbar, SpecOverlayCard, useCinematicFocus, type CameraPreset, type FocusWaypoint } from './SceneShell';
 import { useTheme } from '../../theme';
 
 /* ============================================================================
@@ -63,6 +63,15 @@ const STACK_STAGES = [
   { id: 5, code: '06', name: 'Supabase Cloud + Blender 3D Pipeline', spec: 'Translucent emerald Postgres DB discs + glossy orange trefoil knot + RGB 3D XYZ coordinate gizmo.' },
 ];
 
+const STACK_WAYPOINTS: Array<FocusWaypoint<number>> = [
+  { id: 0, position: [-3.3, 2.15, 4.35], target: [-3.3, 1.05, 1.45] },
+  { id: 1, position: [0.35, 2.15, 4.35], target: [0, 1.0, 1.45] },
+  { id: 2, position: [3.6, 2.1, 4.3], target: [3.3, 0.9, 1.45] },
+  { id: 3, position: [-2.6, 2.75, 1.55], target: [-3.3, 1.65, -1.55] },
+  { id: 4, position: [0.4, 2.75, 1.55], target: [0, 1.65, -1.55] },
+  { id: 5, position: [3.6, 2.75, 1.55], target: [3.3, 1.65, -1.55] },
+];
+
 export function TechStackScene3D() {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -71,7 +80,17 @@ export function TechStackScene3D() {
   const [pins, setPins] = React.useState(true);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [activeIdx, setActiveIdx] = React.useState<number>(3);
+  const {
+    selectedId: activeIdx,
+    setSelectedId: setActiveIdx,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(STACK_WAYPOINTS, 3);
 
   const brushedBump = React.useMemo(() => getBrushedMetalBump(), []);
   const phoneTex = React.useMemo(() => getSafeWalkPhoneTexture(), []);
@@ -120,6 +139,10 @@ export function TechStackScene3D() {
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="STUDIO PEDESTALS · 3D TECH STACK"
       />
       <div className="relative flex-1 min-h-0">
@@ -132,6 +155,10 @@ export function TechStackScene3D() {
             elevationPosition={[0.01, 2.2, 12.0]}
             target={[0, 1.05, 0]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {pedestals.map(({ idx, pos, h }) => {
@@ -287,6 +314,13 @@ const DB_PARTS = [
   { id: 'gis', code: 'GIS-01', name: 'Dual GIS Desk: Topographic Map + Earth Globe', spec: 'Leaflet 2D station tiling paired with CesiumJS 3D Earth globe & OSRM telemetry.' },
 ];
 
+const DB_WAYPOINTS: Array<FocusWaypoint<string>> = [
+  { id: 'edge', position: [-2.2, 2.25, 3.8], target: [-3.6, 1.05, 0] },
+  { id: 'wal', position: [1.3, 2.2, 3.4], target: [0, 1.35, 0] },
+  { id: 'cloud', position: [4.6, 2.9, 2.8], target: [3.4, 1.7, -0.75] },
+  { id: 'gis', position: [4.8, 1.95, 3.7], target: [3.7, 0.9, 1.05] },
+];
+
 export function DatabaseSyncScene() {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -295,7 +329,17 @@ export function DatabaseSyncScene() {
   const [pins, setPins] = React.useState(true);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [sel, setSel] = React.useState('wal');
+  const {
+    selectedId: sel,
+    setSelectedId: setSel,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(DB_WAYPOINTS, 'wal');
   const info = DB_PARTS.find((p) => p.id === sel) || DB_PARTS[0];
 
   const concreteBump = React.useMemo(() => getConcreteBump(), []);
@@ -319,6 +363,10 @@ export function DatabaseSyncScene() {
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="REAL-TIME SYNC + SQLITE WAL + GLASS CLOUD"
       />
       <div className="relative flex-1 min-h-0">
@@ -331,6 +379,10 @@ export function DatabaseSyncScene() {
             elevationPosition={[0.01, 2.4, 11.8]}
             target={[0, 1.05, 0]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {/* Brushed-Aluminum & Concrete Plinth with Recessed Warm LED Underglow Strip (Matches ref_07.jpg!) */}
@@ -448,6 +500,11 @@ const HW_PARTS = [
   { id: 'gateway', code: 'HW-02', name: 'Field Receiver / SMS Gateway Node', spec: 'Low-profile anodized field gateway with OLED spectrum window, twin RP-SMA antennas, and serviceable FR4 gateway PCB.' },
 ];
 
+const HW_WAYPOINTS: Array<FocusWaypoint<string>> = [
+  { id: 'chassis', position: [2.8, 1.85, 4.1], target: [1.25, 0.72, 0.35] },
+  { id: 'gateway', position: [-1.8, 1.35, 3.1], target: [-2.6, 0.45, 0.25] },
+];
+
 export function HardwareEngineeringScene() {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -456,7 +513,17 @@ export function HardwareEngineeringScene() {
   const [pins, setPins] = React.useState(true);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [sel, setSel] = React.useState('chassis');
+  const {
+    selectedId: sel,
+    setSelectedId: setSel,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(HW_WAYPOINTS, 'chassis');
   const info = HW_PARTS.find((p) => p.id === sel) || HW_PARTS[0];
 
   const specTex = React.useMemo(() => getSpectrumTexture(), []);
@@ -477,6 +544,10 @@ export function HardwareEngineeringScene() {
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="INDUSTRIAL 4U SERVER CHASSIS + GATEWAY"
       />
       <div className="relative flex-1 min-h-0">
@@ -489,6 +560,10 @@ export function HardwareEngineeringScene() {
             elevationPosition={[0.01, 1.4, 8.2]}
             target={[0.3, 0.72, 0]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {/* Hero Unit: Brushed Aluminum 4U Command Node Server Chassis (Matches ref_08.jpg!) */}
@@ -612,6 +687,12 @@ const SEC_PARTS = [
   { id: 'ghostesp', code: 'SUB-GESP', name: 'Red-Framed RF Lab: Copper Faraday Cage + GhostESP', spec: 'Isolated lab behind red steel-framed glass housing a copper-mesh Faraday cage, GhostESP tactical unit & coax RF bench.' },
 ];
 
+const SEC_WAYPOINTS: Array<FocusWaypoint<string>> = [
+  { id: 'implemented', position: [-1.6, 2.4, 3.9], target: [-2.8, 1.15, -0.3] },
+  { id: 'proposed', position: [-0.8, 2.3, 3.5], target: [-2.05, 1.15, -0.3] },
+  { id: 'ghostesp', position: [5.6, 2.25, 3.85], target: [5.15, 1.35, 0.45] },
+];
+
 export function SecurityGhostEspScene() {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -620,7 +701,17 @@ export function SecurityGhostEspScene() {
   const [pins, setPins] = React.useState(true);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [sel, setSel] = React.useState('implemented');
+  const {
+    selectedId: sel,
+    setSelectedId: setSel,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(SEC_WAYPOINTS, 'implemented');
   const info = SEC_PARTS.find((p) => p.id === sel) || SEC_PARTS[0];
 
   const floorTex = React.useMemo(() => getPolishedConcreteAlbedo(true), []);
@@ -652,6 +743,10 @@ export function SecurityGhostEspScene() {
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="SECURITY LAB + COPPER FARADAY GHOSTESP"
       />
       <div className="relative flex-1 min-h-0">
@@ -664,6 +759,10 @@ export function SecurityGhostEspScene() {
             elevationPosition={[0.01, 2.4, 12.2]}
             target={[0.6, 1.15, 0]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {/* Cutaway Lab Concrete Floor & Walls */}
@@ -819,6 +918,15 @@ const AUDIT_GAPS = [
   { id: 'g6', code: 'GAP-07/08', name: 'SafeWalk Ping + Dev Gateway Key + Scans', spec: 'KNOWN GAP (SafeWalk persistence, hardcoded dev key) · npm audit & pentest: NOT VERIFIED.' },
 ];
 
+const AUDIT_WAYPOINTS: Array<FocusWaypoint<string>> = [
+  { id: 'g1', position: [-1.6, 2.05, 3.6], target: [-2.25, 1.05, 1.1] },
+  { id: 'g2', position: [4.8, 2.5, 1.2], target: [4.45, 1.4, -2.2] },
+  { id: 'g3', position: [0.4, 2.35, 0.8], target: [0.25, 1.4, -2.2] },
+  { id: 'g4', position: [-3.2, 2.45, 1.1], target: [-4.5, 1.4, -2.2] },
+  { id: 'g5', position: [0.6, 2.4, 1.2], target: [0.1, 1.3, -2.2] },
+  { id: 'g6', position: [3.2, 2.1, 4.1], target: [2.65, 1.35, 1.5] },
+];
+
 export function AuditGapsScene() {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -827,7 +935,17 @@ export function AuditGapsScene() {
   const [pins, setPins] = React.useState(true);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [sel, setSel] = React.useState('g1');
+  const {
+    selectedId: sel,
+    setSelectedId: setSel,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(AUDIT_WAYPOINTS, 'g1');
   const info = AUDIT_GAPS.find((p) => p.id === sel) || AUDIT_GAPS[0];
 
   const floorTex = React.useMemo(() => getPolishedConcreteAlbedo(true), []);
@@ -851,6 +969,10 @@ export function AuditGapsScene() {
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="DIAGNOSTIC LAB BENCH + DEPLOYMENT FLEET"
       />
       <div className="relative flex-1 min-h-0">
@@ -863,6 +985,10 @@ export function AuditGapsScene() {
             elevationPosition={[0.01, 2.2, 10.6]}
             target={[0.2, 1.1, 0.1]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {/* Concrete Lab Floor & Back Walls */}
@@ -972,6 +1098,20 @@ export function AuditGapsScene() {
 /* ============================================================================
    SLIDE 11 — DARK BRUTALIST SMART-CITY COMMAND CAMPUS (Matches ref_11.jpg!)
    ============================================================================ */
+const FUTURE_PARTS = [
+  { id: 'hq', code: 'CMD-01', name: 'State Command HQ (/admin)', spec: 'Brutalist twin-wing concrete command center with satellite uplink & state-level incident oversight.' },
+  { id: 'district', code: 'CMD-02', name: 'District EOC Facility (/command)', spec: 'West brutalist wing coordinating regional multi-station escalations and resource allocation.' },
+  { id: 'city', code: 'CMD-03', name: 'City Dispatch Hub (/city/*)', spec: 'East dispatch wing linking 1,088 APSAC sites with OSRM live street routing.' },
+  { id: 'precinct', code: 'CMD-04', name: 'Precinct Garage + 5G Tower (/station · /officer)', spec: 'South response garage, rapid-deploy ambulance/interceptor units, and 5G + /receiver SMS tower.' },
+];
+
+const FUTURE_WAYPOINTS: Array<FocusWaypoint<string>> = [
+  { id: 'hq', position: [3.4, 4.1, 1.6], target: [0, 2.0, -2.75] },
+  { id: 'district', position: [-5.6, 3.2, 3.2], target: [-3.65, 1.5, -0.45] },
+  { id: 'city', position: [5.8, 3.2, 3.2], target: [3.65, 1.5, -0.45] },
+  { id: 'precinct', position: [2.8, 2.8, 6.2], target: [0.5, 1.4, 2.55] },
+];
+
 export function UnifiedFutureScene() {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -979,7 +1119,19 @@ export function UnifiedFutureScene() {
   const [exploded, setExploded] = React.useState(false);
   const [pins, setPins] = React.useState(true);
   const [showGrid, setShowGrid] = React.useState(false);
-  const [autoRotate, setAutoRotate] = React.useState(true);
+  const [autoRotate, setAutoRotate] = React.useState(false);
+  const {
+    selectedId: sel,
+    setSelectedId: setSel,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(FUTURE_WAYPOINTS, 'hq');
+  const info = FUTURE_PARTS.find((p) => p.id === sel) || FUTURE_PARTS[0];
 
   const concreteBump = React.useMemo(() => getConcreteBump(), []);
   const asphaltTex = React.useMemo(() => getAsphaltAlbedo(), []);
@@ -999,6 +1151,10 @@ export function UnifiedFutureScene() {
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="BRUTALIST SMART-CITY COMMAND CAMPUS"
       />
       <div className="relative flex-1 min-h-0">
@@ -1011,6 +1167,10 @@ export function UnifiedFutureScene() {
             elevationPosition={[0.01, 2.6, 12.6]}
             target={[0, 1.25, 0]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {/* Multi-Tiered Stepped Dark Basalt/Concrete Campus Plinths (Matches ref_11.jpg!) */}
@@ -1040,7 +1200,7 @@ export function UnifiedFutureScene() {
 
           {/* NORTH HQ: Brutalist Twin-Wing Concrete Command Center w/ Warm Tungsten Interior Glow */}
           <ExplodableGroup offset={[0, exp * 0.85, 0]}>
-            <group position={[0, 1.19, -2.75]}>
+            <group position={[0, 1.19, -2.75]} onClick={(e) => { e.stopPropagation(); setSel('hq'); }}>
               {/* Central Concrete Elevator Core */}
               <mesh position={[0, 0.95, -0.25]} castShadow receiveShadow>
                 <boxGeometry args={[1.3, 1.9, 1.35]} />
@@ -1071,7 +1231,7 @@ export function UnifiedFutureScene() {
 
           {/* WEST & EAST FLANKING WINGS: Dark Steel & Warm Lit Glass Facilities */}
           {[-3.65, 3.65].map((fx, i) => (
-            <group key={i} position={[fx, 1.0, -0.45]}>
+            <group key={i} position={[fx, 1.0, -0.45]} onClick={(e) => { e.stopPropagation(); setSel(i === 0 ? 'district' : 'city'); }}>
               <mesh position={[0, 0.56, 0]} castShadow receiveShadow><boxGeometry args={[1.85, 1.12, 1.42]} /><meshStandardMaterial color="#7D8082" bumpMap={concreteBump} roughness={0.84} /></mesh>
               <mesh position={[0, 0.56, 0.72]}>
                 <planeGeometry args={[1.55, 0.84]} />
@@ -1082,7 +1242,7 @@ export function UnifiedFutureScene() {
           ))}
 
           {/* SOUTH FOREGROUND: Concrete Police/Dispatch Garage + Response Van + Lattice Comms Tower */}
-          <group position={[0, 0.79, 2.55]}>
+          <group position={[0, 0.79, 2.55]} onClick={(e) => { e.stopPropagation(); setSel('precinct'); }}>
             <mesh position={[-0.75, 0.42, 0]} castShadow receiveShadow><boxGeometry args={[1.45, 0.84, 1.15]} /><meshStandardMaterial color="#7C7E80" bumpMap={concreteBump} roughness={0.85} /></mesh>
             <mesh position={[0.68, 0.34, 0.15]} castShadow receiveShadow><boxGeometry args={[1.42, 0.68, 0.96]} /><meshStandardMaterial color="#2A2E35" roughness={0.65} /></mesh>
             <mesh position={[0.68, 0.3, 0.64]}><planeGeometry args={[1.15, 0.38]} /><meshStandardMaterial map={facadeAmber} emissiveMap={facadeAmber} emissive="#FFCC80" emissiveIntensity={0.68} /></mesh>
@@ -1109,10 +1269,10 @@ export function UnifiedFutureScene() {
 
           {pins && (
             <group>
-              <CalloutPin from={[0, 3.05 + exp * 0.85, -2.75]} to={[0, 3.75 + exp * 0.85, -2.75]} label="STATE COMMAND HQ (/admin)" sub="BRUTALIST CONCRETE · SATELLITE UPLINK" color="#F59E0B" />
-              <CalloutPin from={[-3.65, 2.15, -0.45]} to={[-4.2, 2.95, -0.45]} label="DISTRICT EOC (/command)" color="#38BDF8" />
-              <CalloutPin from={[3.65, 2.15, -0.45]} to={[4.2, 2.95, -0.45]} label="CITY DISPATCH (/city/*)" color="#10B981" />
-              <CalloutPin from={[0, 1.65, 2.55]} to={[-0.6, 2.55, 3.25]} label="PRECINCT GARAGE + 5G TOWER" sub="/station · /officer · /receiver" color="#EF4444" />
+              <CalloutPin from={[0, 3.05 + exp * 0.85, -2.75]} to={[0, 3.75 + exp * 0.85, -2.75]} label="STATE COMMAND HQ (/admin)" sub="BRUTALIST CONCRETE · SATELLITE UPLINK" color="#F59E0B" onClick={() => setSel('hq')} />
+              <CalloutPin from={[-3.65, 2.15, -0.45]} to={[-4.2, 2.95, -0.45]} label="DISTRICT EOC (/command)" color="#38BDF8" onClick={() => setSel('district')} />
+              <CalloutPin from={[3.65, 2.15, -0.45]} to={[4.2, 2.95, -0.45]} label="CITY DISPATCH (/city/*)" color="#10B981" onClick={() => setSel('city')} />
+              <CalloutPin from={[0, 1.65, 2.55]} to={[-0.6, 2.55, 3.25]} label="PRECINCT GARAGE + 5G TOWER" sub="/station · /officer · /receiver" color="#EF4444" onClick={() => setSel('precinct')} />
             </group>
           )}
 
@@ -1126,17 +1286,7 @@ export function UnifiedFutureScene() {
           </group>
         </CadViewportCanvas>
 
-        <div
-          style={{ borderColor: tokens.borderStrong, backgroundColor: tokens.overlayCardBg }}
-          className="pointer-events-none absolute bottom-3 left-3 max-w-[480px] border px-3 py-2 shadow-lg backdrop-blur-md"
-        >
-          <div className="font-mono text-[9.5px] font-bold mb-0.5" style={{ color: tokens.accentAmber }}>
-            HERO // UNIFIED REAL-WORLD EMERGENCY INFRASTRUCTURE
-          </div>
-          <div className="text-[11px]" style={{ color: tokens.textPrimary }}>
-            Brutalist civic campus unifying Citizen SOS, Dual-Path Bridge, 1,088 Stations, Dispatch Engine, and State Command.
-          </div>
-        </div>
+        <SpecOverlayCard items={FUTURE_PARTS} activeId={sel} onSelect={(id) => setSel(String(id))} body={info.spec} />
       </div>
     </div>
   );

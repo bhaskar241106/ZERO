@@ -47,7 +47,7 @@ import {
   getRadarAnalyticsTexture,
   getSafeWalkPhoneTexture,
 } from './ProceduralTextures';
-import { CadViewportCanvas, CameraRig, SceneToolbar, SpecOverlayCard, type CameraPreset } from './SceneShell';
+import { CadViewportCanvas, CameraRig, SceneToolbar, SpecOverlayCard, useCinematicFocus, type CameraPreset, type FocusWaypoint } from './SceneShell';
 import { useTheme } from '../../theme';
 
 /* ============================================================================
@@ -62,6 +62,15 @@ const ECO_PARTS = [
   { id: 'ingress', code: 'APP-06/07', name: 'Brick Citizen Block + 5G + Backend Pavilion', spec: 'Urban citizen street block, lattice 5G cell tower & glass data-center server pavilion.' },
 ];
 
+const ECO_WAYPOINTS: Array<FocusWaypoint<string>> = [
+  { id: 'state', position: [-3.6, 4.15, 1.2], target: [-1.4, 2.0, -2.55] },
+  { id: 'district', position: [3.8, 3.15, 0.8], target: [1.4, 1.15, -2.55] },
+  { id: 'city', position: [4.35, 2.75, 4.45], target: [1.9, 1.05, 1.7] },
+  { id: 'station', position: [-2.6, 2.1, 5.15], target: [-1.15, 0.85, 2.2] },
+  { id: 'officer', position: [-4.5, 1.65, 6.2], target: [-2.9, 0.65, 4.1] },
+  { id: 'ingress', position: [6.0, 2.95, 1.6], target: [3.35, 1.3, -1.1] },
+];
+
 export function EcosystemHierarchyScene() {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -70,7 +79,17 @@ export function EcosystemHierarchyScene() {
   const [pins, setPins] = React.useState(true);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [sel, setSel] = React.useState('state');
+  const {
+    selectedId: sel,
+    setSelectedId: setSel,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(ECO_WAYPOINTS, 'state');
   const info = ECO_PARTS.find((p) => p.id === sel) || ECO_PARTS[0];
 
   const asphaltTex = React.useMemo(() => getAsphaltAlbedo(), []);
@@ -91,6 +110,10 @@ export function EcosystemHierarchyScene() {
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="7 REAL-WORLD ARCHITECTURAL SYSTEMS"
       />
       <div className="relative flex-1 min-h-0">
@@ -103,6 +126,10 @@ export function EcosystemHierarchyScene() {
             elevationPosition={[0.01, 2.8, 13.5]}
             target={[0, 1.35, 0]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {/* Architectural Scale-Model Concrete Base Plinth */}
@@ -220,6 +247,13 @@ const OPS_PARTS = [
   { id: 'field-unit', code: 'OPS-04', name: 'Glass-Walled Garage Bay: Interceptor SUV + Pelican Case', spec: 'Adjacent operations bay behind steel-mullion glass wall housing a Ford Police Interceptor SUV & rugged orange Pelican case.' },
 ];
 
+const OPS_WAYPOINTS: Array<FocusWaypoint<string>> = [
+  { id: 'monitors', position: [-0.8, 2.45, 1.2], target: [-1.0, 2.15, -3.55] },
+  { id: 'console', position: [1.6, 2.3, 2.6], target: [-0.95, 1.05, -0.95] },
+  { id: 'station-node', position: [-2.4, 2.15, 0.4], target: [-4.75, 1.35, -2.55] },
+  { id: 'field-unit', position: [6.2, 2.15, 3.2], target: [4.2, 0.9, -0.6] },
+];
+
 export function CommandWorkstationScene() {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -228,7 +262,17 @@ export function CommandWorkstationScene() {
   const [pins, setPins] = React.useState(true);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [sel, setSel] = React.useState('monitors');
+  const {
+    selectedId: sel,
+    setSelectedId: setSel,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(OPS_WAYPOINTS, 'monitors');
   const info = OPS_PARTS.find((p) => p.id === sel) || OPS_PARTS[0];
 
   const floorTex = React.useMemo(() => getPolishedConcreteAlbedo(true), []);
@@ -252,6 +296,10 @@ export function CommandWorkstationScene() {
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="ARCHITECTURAL EOC FLOOR + GARAGE BAY"
       />
       <div className="relative flex-1 min-h-0">
@@ -264,6 +312,10 @@ export function CommandWorkstationScene() {
             elevationPosition={[0.01, 2.2, 10.6]}
             target={[0.2, 1.45, -0.3]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {/* Polished Concrete EOC & Garage Room Slab */}
@@ -418,6 +470,12 @@ const SOS_PARTS = [
   { id: 'pathB', code: 'PATH-B', name: 'Industrial 4-Antenna GSM SMS Gateway (/receiver)', spec: 'Brushed-aluminum GSM/LTE SMS appliance with 4× omni antennas bridging zero-data emergencies.' },
 ];
 
+const SOS_WAYPOINTS: Array<FocusWaypoint<string>> = [
+  { id: 'device', position: [-2.4, 2.2, 3.85], target: [-4.05, 1.45, 0] },
+  { id: 'pathA', position: [2.4, 2.5, 4.65], target: [1.6, 1.45, -0.2] },
+  { id: 'pathB', position: [1.2, 1.75, 3.65], target: [0.65, 0.65, 0.65] },
+];
+
 export function SosDualPathScene() {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -426,7 +484,17 @@ export function SosDualPathScene() {
   const [pins, setPins] = React.useState(true);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [sel, setSel] = React.useState('device');
+  const {
+    selectedId: sel,
+    setSelectedId: setSel,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(SOS_WAYPOINTS, 'device');
   const info = SOS_PARTS.find((p) => p.id === sel) || SOS_PARTS[0];
 
   const concreteBump = React.useMemo(() => getConcreteBump(), []);
@@ -448,6 +516,10 @@ export function SosDualPathScene() {
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="DUAL-PATH SOS INGRESS · STUDIO STAGE"
       />
       <div className="relative flex-1 min-h-0">
@@ -460,6 +532,10 @@ export function SosDualPathScene() {
             elevationPosition={[0.01, 2.2, 11.8]}
             target={[0.2, 1.15, 0]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {/* Clean Chamfered Concrete Architectural Studio Plinth (Matches ref_04.jpg!) */}
@@ -595,6 +671,13 @@ const GIS_STAGES = [
   { id: 'escalate', code: 'STG-04', name: 'Escalation: City → District → State', spec: 'Multi-tier escalation elevates command visibility across agencies while preserving original authority ownership.' },
 ];
 
+const GIS_WAYPOINTS: Array<FocusWaypoint<string>> = [
+  { id: 'event', position: [-0.2, 2.4, 3.3], target: [-2.1, 0.65, -0.05] },
+  { id: 'incident', position: [6.2, 2.45, 3.4], target: [4.15, 1.25, 0] },
+  { id: 'dispatch', position: [-1.2, 2.75, 1.4], target: [-3.3, 1.15, -1.2] },
+  { id: 'escalate', position: [4.8, 4.8, 7.2], target: [0.2, 1.0, -0.4] },
+];
+
 export function GisDispatchScene() {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -603,7 +686,17 @@ export function GisDispatchScene() {
   const [pins, setPins] = React.useState(true);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [sel, setSel] = React.useState('event');
+  const {
+    selectedId: sel,
+    setSelectedId: setSel,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(GIS_WAYPOINTS, 'event');
   const info = GIS_STAGES.find((p) => p.id === sel) || GIS_STAGES[0];
 
   const asphaltTex = React.useMemo(() => getAsphaltAlbedo(), []);
@@ -624,6 +717,10 @@ export function GisDispatchScene() {
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="GIS DISPATCH CROSSROADS · 1,088 STATIONS"
       />
       <div className="relative flex-1 min-h-0">
@@ -636,6 +733,10 @@ export function GisDispatchScene() {
             elevationPosition={[0.01, 2.5, 11.4]}
             target={[0.6, 0.85, 0]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {/* Clean Light Architectural Concrete Base Plinth */}

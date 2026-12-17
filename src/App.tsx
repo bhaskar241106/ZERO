@@ -378,7 +378,7 @@ function AppShell({
         className="h-[34px] px-4 border-t flex items-center justify-between font-mono text-[10px] shrink-0 transition-colors"
         style={{ borderColor: tokens.border, backgroundColor: tokens.headerBg, color: tokens.textMuted }}
       >
-        <span>HERO // REAL-WORLD 3D ARCHITECTURE &amp; HARDWARE DOSSIER · DRAG TO ORBIT · [G] INDEX · [T] THEME</span>
+        <span>HERO // 3D ARCHITECTURE &amp; HARDWARE DOSSIER · CLICK ANY MODEL TO FOCUS · [C] CINEMATIC TOUR · [G] INDEX · [T] THEME</span>
         <div className="flex items-center gap-2">
           <button
             type="button"

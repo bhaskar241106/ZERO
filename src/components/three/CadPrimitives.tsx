@@ -387,52 +387,128 @@ export function ExplodableGroup({
   return <group ref={ref}>{children}</group>;
 }
 
-function QubitMesh({
-  radius,
-  coreColor,
-  ringColor,
-}: {
-  radius: number;
-  coreColor: string;
-  ringColor: string;
-}) {
-  return (
-    <group>
-      {/* Sharp Faceted Bloch-Sphere Octahedron Core (non-neon physical finish) */}
-      <mesh>
-        <octahedronGeometry args={[radius * 1.12, 0]} />
-        <meshStandardMaterial color={coreColor} metalness={0.42} roughness={0.18} flatShading />
-      </mesh>
-      {/* Quantum State Vector Axis + Tip Cone */}
-      <mesh>
-        <cylinderGeometry args={[radius * 0.085, radius * 0.085, radius * 3.1, 6]} />
-        <meshStandardMaterial color="#D4A037" metalness={0.92} roughness={0.18} />
-      </mesh>
-      <mesh position={[0, radius * 1.72, 0]}>
-        <coneGeometry args={[radius * 0.24, radius * 0.46, 6]} />
-        <meshStandardMaterial color="#D4A037" metalness={0.92} roughness={0.18} />
-      </mesh>
-      {/* Precision Machined Equatorial & Polar Gimbal Rings */}
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[radius * 1.68, radius * 0.13, 6, 20]} />
-        <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.18} />
-      </mesh>
-      <mesh rotation={[Math.PI / 3, Math.PI / 5, 0]}>
-        <torusGeometry args={[radius * 1.38, radius * 0.11, 6, 20]} />
-        <meshStandardMaterial color={ringColor} metalness={0.82} roughness={0.22} />
-      </mesh>
-    </group>
-  );
+const QUBIT_TEX_CACHE = new Map<string, THREE.CanvasTexture>();
+
+function getQubitReticleTexture(accentHex: string): THREE.CanvasTexture {
+  const key = accentHex.toLowerCase();
+  const cached = QUBIT_TEX_CACHE.get(key);
+  if (cached) return cached;
+
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    const cx = size / 2;
+    const cy = size / 2;
+    ctx.clearRect(0, 0, size, size);
+
+    // Outer ultra-sharp 2D precision ring (no blur, no neon)
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rotated inner quantum state diamond frame
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 30);
+    ctx.lineTo(cx + 30, cy);
+    ctx.lineTo(cx, cy + 30);
+    ctx.lineTo(cx - 30, cy);
+    ctx.closePath();
+    ctx.stroke();
+
+    // 4 sharp cardinal micro-ticks
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 3;
+    const ticks = [
+      [cx, cy - 56, cx, cy - 42],
+      [cx, cy + 42, cx, cy + 56],
+      [cx - 56, cy, cx - 42, cy],
+      [cx + 42, cy, cx + 56, cy],
+    ];
+    for (const [x1, y1, x2, y2] of ticks) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    // Crisp dark contrast ring around center pinpoint
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Minute sharp luminous pinpoint dot (no fuzzy glow)
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  QUBIT_TEX_CACHE.set(key, tex);
+  return tex;
+}
+
+const SOCKET_TEX_CACHE = new Map<string, THREE.CanvasTexture>();
+
+function getQubitSocketTexture(accentHex: string): THREE.CanvasTexture {
+  const key = `sock:${accentHex.toLowerCase()}`;
+  const cached = SOCKET_TEX_CACHE.get(key);
+  if (cached) return cached;
+
+  const size = 96;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    const cx = size / 2;
+    const cy = size / 2;
+    ctx.clearRect(0, 0, size, size);
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 30);
+    ctx.lineTo(cx + 30, cy);
+    ctx.lineTo(cx, cy + 30);
+    ctx.lineTo(cx - 30, cy);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  SOCKET_TEX_CACHE.set(key, tex);
+  return tex;
 }
 
 export function ConduitCurve({
   start,
   end,
   lift = 0.55,
-  color = '#0284C7',
-  pulseColor = '#F8FAFC',
+  color = '#475569',
+  pulseColor: _pulseColor,
   reverseColor,
-  speed = 0.48,
+  speed = 0.42,
   packetCount = 3,
   bidirectional = false,
   packetRadius = 0.056,
@@ -448,12 +524,41 @@ export function ConduitCurve({
   bidirectional?: boolean;
   packetRadius?: number;
 }) {
-  const forwardRefs = React.useRef<Array<THREE.Group | null>>([]);
-  const reverseRefs = React.useRef<Array<THREE.Group | null>>([]);
+  const forwardRefs = React.useRef<Array<THREE.Sprite | null>>([]);
+  const reverseRefs = React.useRef<Array<THREE.Sprite | null>>([]);
   const tmpVec = React.useMemo(() => new THREE.Vector3(), []);
-  const tmpTan = React.useMemo(() => new THREE.Vector3(), []);
-  const upAxis = React.useMemo(() => new THREE.Vector3(0, 1, 0), []);
-  const spinQuat = React.useMemo(() => new THREE.Quaternion(), []);
+
+  // Normalize overly bright neon colors to crisp, sharp architectural instrument tones
+  const wireTone = React.useMemo(() => {
+    const map: Record<string, string> = {
+      '#38BDF8': '#0369A1',
+      '#10B981': '#0F766E',
+      '#34D399': '#0F766E',
+      '#F59E0B': '#B45309',
+      '#EF4444': '#991B1B',
+      '#2563EB': '#1D4ED8',
+      '#DC2626': '#991B1B',
+    };
+    return map[color.toUpperCase()] || color;
+  }, [color]);
+
+  const revTone = React.useMemo(() => {
+    const raw = reverseColor || '#B45309';
+    const map: Record<string, string> = {
+      '#38BDF8': '#0369A1',
+      '#10B981': '#0F766E',
+      '#34D399': '#0F766E',
+      '#F59E0B': '#B45309',
+      '#EF4444': '#991B1B',
+      '#2563EB': '#1D4ED8',
+      '#DC2626': '#991B1B',
+    };
+    return map[raw.toUpperCase()] || raw;
+  }, [reverseColor]);
+
+  const fwdTex = React.useMemo(() => getQubitReticleTexture(wireTone), [wireTone]);
+  const revTex = React.useMemo(() => getQubitReticleTexture(revTone), [revTone]);
+  const sockTex = React.useMemo(() => getQubitSocketTexture(wireTone), [wireTone]);
 
   const curve = React.useMemo(() => {
     const mid: [number, number, number] = [
@@ -469,72 +574,66 @@ export function ConduitCurve({
   }, [start, end, lift]);
 
   const pts = React.useMemo(() => curve.getPoints(36).map((p) => [p.x, p.y, p.z] as [number, number, number]), [curve]);
+  const spriteScale = Math.max(0.11, packetRadius * 2.15);
+  const socketScale = spriteScale * 0.72;
 
   useFrame(({ clock }) => {
     const elapsed = clock.getElapsedTime();
     for (let i = 0; i < packetCount; i++) {
-      const grp = forwardRefs.current[i];
-      if (grp) {
+      const spr = forwardRefs.current[i];
+      if (spr) {
         const t = (elapsed * speed + i / packetCount) % 1;
         curve.getPointAt(t, tmpVec);
-        curve.getTangentAt(t, tmpTan);
-        grp.position.copy(tmpVec);
-        grp.quaternion.setFromUnitVectors(upAxis, tmpTan);
-        spinQuat.setFromAxisAngle(upAxis, elapsed * 2.8 + i * 1.4);
-        grp.quaternion.multiply(spinQuat);
+        spr.position.copy(tmpVec);
+        spr.material.rotation = elapsed * 1.1 + i * 0.8;
       }
       if (bidirectional) {
         const rev = reverseRefs.current[i];
         if (rev) {
           const tRev = 1 - ((elapsed * speed * 0.85 + (i + 0.5) / packetCount) % 1);
           curve.getPointAt(tRev, tmpVec);
-          curve.getTangentAt(tRev, tmpTan).negate();
           rev.position.copy(tmpVec);
-          rev.quaternion.setFromUnitVectors(upAxis, tmpTan);
-          spinQuat.setFromAxisAngle(upAxis, -elapsed * 2.8 + i * 1.4);
-          rev.quaternion.multiply(spinQuat);
+          rev.material.rotation = -elapsed * 1.1 + i * 0.8;
         }
       }
     }
   });
 
-  const revCol = reverseColor || '#D97706';
-
   return (
     <group>
-      {/* Crisp Solid CAD Trajectory Line (no haze) */}
-      <Line points={pts} color={color} lineWidth={1.35} />
-      {/* Sharp Hexagonal Machined Terminal Sockets */}
-      <mesh position={start}>
-        <octahedronGeometry args={[packetRadius * 0.9, 0]} />
-        <meshStandardMaterial color={color} metalness={0.78} roughness={0.22} flatShading />
-      </mesh>
-      <mesh position={end}>
-        <octahedronGeometry args={[packetRadius * 0.9, 0]} />
-        <meshStandardMaterial color={color} metalness={0.78} roughness={0.22} flatShading />
-      </mesh>
-      {/* Forward Qubit Stream */}
+      {/* Crisp Thin Non-Neon Trajectory Line */}
+      <Line points={pts} color={wireTone} lineWidth={1.1} />
+      {/* Minute Sharp 2D Terminal Socket Reticles */}
+      <sprite position={start} scale={[socketScale, socketScale, 1]}>
+        <spriteMaterial map={sockTex} transparent alphaTest={0.08} depthWrite={false} toneMapped={false} />
+      </sprite>
+      <sprite position={end} scale={[socketScale, socketScale, 1]}>
+        <spriteMaterial map={sockTex} transparent alphaTest={0.08} depthWrite={false} toneMapped={false} />
+      </sprite>
+      {/* Forward 2D Minute Qubit Points */}
       {Array.from({ length: packetCount }, (_, i) => (
-        <group
+        <sprite
           key={`fwd-${i}`}
           ref={(el) => {
             forwardRefs.current[i] = el;
           }}
+          scale={[spriteScale, spriteScale, 1]}
         >
-          <QubitMesh radius={packetRadius} coreColor={pulseColor} ringColor={color} />
-        </group>
+          <spriteMaterial map={fwdTex} transparent alphaTest={0.08} depthWrite={false} toneMapped={false} />
+        </sprite>
       ))}
-      {/* Optional Reverse Qubit Stream */}
+      {/* Reverse 2D Minute Qubit Points */}
       {bidirectional &&
         Array.from({ length: packetCount }, (_, i) => (
-          <group
+          <sprite
             key={`rev-${i}`}
             ref={(el) => {
               reverseRefs.current[i] = el;
             }}
+            scale={[spriteScale * 0.92, spriteScale * 0.92, 1]}
           >
-            <QubitMesh radius={packetRadius * 0.92} coreColor="#F59E0B" ringColor={revCol} />
-          </group>
+            <spriteMaterial map={revTex} transparent alphaTest={0.08} depthWrite={false} toneMapped={false} />
+          </sprite>
         ))}
     </group>
   );

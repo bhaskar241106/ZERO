@@ -3,10 +3,131 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Grid, Environment, Lightformer, ContactShadows, Line } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { RotateCcw, Layers, Tag, Orbit, Sun, Moon, ZoomIn, ZoomOut, Grid3X3 } from 'lucide-react';
+import { RotateCcw, Layers, Tag, Orbit, Sun, Moon, ZoomIn, ZoomOut, Grid3X3, Film, Maximize2 } from 'lucide-react';
 import { useTheme } from '../../theme';
 
 export type CameraPreset = 'ISOMETRIC' | 'TOP' | 'ELEVATION' | 'RESET';
+
+export interface FocusWaypoint<T extends string | number = string> {
+  id: T;
+  position: [number, number, number];
+  target: [number, number, number];
+}
+
+export function useCinematicFocus<T extends string | number>(
+  waypoints: Array<FocusWaypoint<T>>,
+  defaultId: T,
+  options?: {
+    externalId?: T;
+    onExternalSelect?: (id: T) => void;
+    tourIntervalMs?: number;
+  }
+) {
+  const [internalId, setInternalId] = React.useState<T>(defaultId);
+  const [focused, setFocused] = React.useState(false);
+  const [cinematicTour, setCinematicTour] = React.useState(false);
+  const [focusTrigger, setFocusTrigger] = React.useState(0);
+
+  const selectedId = options?.externalId !== undefined ? options.externalId : internalId;
+  const onExternalSelect = options?.onExternalSelect;
+  const intervalMs = options?.tourIntervalMs ?? 4200;
+
+  // Sync external selection (e.g. clicking a scenario hop in the Slide 01 sidebar)
+  const prevExternalRef = React.useRef<T | undefined>(options?.externalId);
+  React.useEffect(() => {
+    if (options?.externalId !== undefined && options.externalId !== prevExternalRef.current) {
+      prevExternalRef.current = options.externalId;
+      setInternalId(options.externalId);
+      setCinematicTour(false);
+      setFocused(true);
+      setFocusTrigger((n) => n + 1);
+    }
+  }, [options?.externalId]);
+
+  const selectAndFocus = React.useCallback(
+    (id: T) => {
+      setCinematicTour(false);
+      if (focused && selectedId === id) {
+        setFocused(false);
+        setFocusTrigger((n) => n + 1);
+        return;
+      }
+      setInternalId(id);
+      prevExternalRef.current = id;
+      onExternalSelect?.(id);
+      setFocused(true);
+      setFocusTrigger((n) => n + 1);
+    },
+    [focused, selectedId, onExternalSelect]
+  );
+
+  const resetToOverview = React.useCallback(() => {
+    setCinematicTour(false);
+    setFocused(false);
+    setFocusTrigger((n) => n + 1);
+  }, []);
+
+  const toggleCinematicTour = React.useCallback(() => {
+    setCinematicTour((prev) => {
+      const next = !prev;
+      if (next) {
+        setFocused(true);
+        setFocusTrigger((n) => n + 1);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleUserInteract = React.useCallback(() => {
+    setCinematicTour(false);
+  }, []);
+
+  React.useEffect(() => {
+    if (!cinematicTour || waypoints.length === 0) return;
+    const timer = window.setInterval(() => {
+      setInternalId((curr) => {
+        const curId = options?.externalId !== undefined ? options.externalId : curr;
+        const idx = waypoints.findIndex((w) => w.id === curId);
+        const nextWp = waypoints[(idx + 1) % waypoints.length];
+        prevExternalRef.current = nextWp.id;
+        onExternalSelect?.(nextWp.id);
+        return nextWp.id;
+      });
+      setFocused(true);
+      setFocusTrigger((n) => n + 1);
+    }, intervalMs);
+    return () => window.clearInterval(timer);
+  }, [cinematicTour, waypoints, intervalMs, options?.externalId, onExternalSelect]);
+
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key.toLowerCase() === 'c') toggleCinematicTour();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [toggleCinematicTour]);
+
+  const activeWaypoint = React.useMemo(
+    () => waypoints.find((w) => w.id === selectedId) || waypoints[0] || null,
+    [waypoints, selectedId]
+  );
+
+  const focusView = focused && activeWaypoint ? activeWaypoint : null;
+
+  return {
+    selectedId,
+    setSelectedId: selectAndFocus,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  };
+}
 
 export class WebGLErrorBoundary extends React.Component<
   { fallback: React.ReactNode; children: React.ReactNode },
@@ -35,6 +156,10 @@ export function CameraRig({
   minDistance = 0.35,
   maxDistance = 65,
   autoRotate = false,
+  focusView = null,
+  focusTrigger = 0,
+  cinematicOrbit = false,
+  onUserInteract,
 }: {
   preset: CameraPreset;
   presetTrigger: number;
@@ -45,30 +170,53 @@ export function CameraRig({
   minDistance?: number;
   maxDistance?: number;
   autoRotate?: boolean;
+  focusView?: { position: [number, number, number]; target: [number, number, number] } | null;
+  focusTrigger?: number;
+  cinematicOrbit?: boolean;
+  onUserInteract?: () => void;
 }) {
   const controlsRef = React.useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
   const targetPos = React.useRef(new THREE.Vector3(...isoPosition));
   const lookTarget = React.useRef(new THREE.Vector3(...target));
   const animating = React.useRef(false);
+  const userInteracting = React.useRef(false);
+
+  const latestVectors = React.useRef({ isoPosition, topPosition, elevationPosition, target, focusView });
+  latestVectors.current = { isoPosition, topPosition, elevationPosition, target, focusView };
 
   React.useEffect(() => {
+    if (presetTrigger === 0) return;
+    const { isoPosition: iso, topPosition: top, elevationPosition: elev, target: tgt } = latestVectors.current;
     switch (preset) {
       case 'TOP':
-        targetPos.current.set(...topPosition);
+        targetPos.current.set(...top);
         break;
       case 'ELEVATION':
-        targetPos.current.set(...elevationPosition);
+        targetPos.current.set(...elev);
         break;
       case 'ISOMETRIC':
       case 'RESET':
       default:
-        targetPos.current.set(...isoPosition);
+        targetPos.current.set(...iso);
         break;
     }
-    lookTarget.current.set(...target);
+    lookTarget.current.set(...tgt);
     animating.current = true;
-  }, [preset, presetTrigger, isoPosition, topPosition, elevationPosition, target]);
+  }, [preset, presetTrigger]);
+
+  React.useEffect(() => {
+    if (focusTrigger === 0) return;
+    const { focusView: fv, isoPosition: iso, target: tgt } = latestVectors.current;
+    if (fv) {
+      targetPos.current.set(...fv.position);
+      lookTarget.current.set(...fv.target);
+    } else {
+      targetPos.current.set(...iso);
+      lookTarget.current.set(...tgt);
+    }
+    animating.current = true;
+  }, [focusTrigger]);
 
   React.useEffect(() => {
     const onZoomStep = (e: Event) => {
@@ -85,15 +233,25 @@ export function CameraRig({
     return () => window.removeEventListener('hero-camera-zoom', onZoomStep);
   }, [camera, minDistance, maxDistance]);
 
-  useFrame(() => {
-    if (!animating.current) return;
-    camera.position.lerp(targetPos.current, 0.16);
-    if (controlsRef.current) {
-      controlsRef.current.target.lerp(lookTarget.current, 0.16);
+  useFrame((_, delta) => {
+    if (animating.current) {
+      const alpha = 1 - Math.exp(-5.2 * Math.min(delta, 0.05));
+      camera.position.lerp(targetPos.current, alpha);
+      if (controlsRef.current) {
+        controlsRef.current.target.lerp(lookTarget.current, alpha);
+        controlsRef.current.update();
+      }
+      if (
+        camera.position.distanceTo(targetPos.current) < 0.04 &&
+        (!controlsRef.current || controlsRef.current.target.distanceTo(lookTarget.current) < 0.04)
+      ) {
+        animating.current = false;
+      }
+    } else if (cinematicOrbit && controlsRef.current && !userInteracting.current) {
+      const offset = camera.position.clone().sub(controlsRef.current.target);
+      offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.16 * Math.min(delta, 0.05));
+      camera.position.copy(controlsRef.current.target).add(offset);
       controlsRef.current.update();
-    }
-    if (camera.position.distanceTo(targetPos.current) < 0.05) {
-      animating.current = false;
     }
   });
 
@@ -108,11 +266,19 @@ export function CameraRig({
       enablePan
       panSpeed={1.05}
       screenSpacePanning
-      autoRotate={autoRotate}
+      autoRotate={autoRotate && !cinematicOrbit}
       autoRotateSpeed={0.55}
       maxPolarAngle={Math.PI / 2 - 0.02}
       minDistance={minDistance}
       maxDistance={maxDistance}
+      onStart={() => {
+        userInteracting.current = true;
+        animating.current = false;
+        onUserInteract?.();
+      }}
+      onEnd={() => {
+        userInteracting.current = false;
+      }}
     />
   );
 }
@@ -128,6 +294,10 @@ export function SceneToolbar({
   onToggleAutoRotate,
   showGrid,
   onToggleGrid,
+  cinematicTour,
+  onToggleCinematicTour,
+  isFocused,
+  onResetOverview,
   badge,
   extra,
 }: {
@@ -141,6 +311,10 @@ export function SceneToolbar({
   onToggleAutoRotate?: () => void;
   showGrid?: boolean;
   onToggleGrid?: () => void;
+  cinematicTour?: boolean;
+  onToggleCinematicTour?: () => void;
+  isFocused?: boolean;
+  onResetOverview?: () => void;
   badge?: string;
   extra?: React.ReactNode;
 }) {
@@ -163,7 +337,10 @@ export function SceneToolbar({
             <button
               key={p}
               type="button"
-              onClick={() => onPreset(p)}
+              onClick={() => {
+                onResetOverview?.();
+                onPreset(p);
+              }}
               style={{
                 borderColor: active ? tokens.accentAmber : tokens.borderStrong,
                 backgroundColor: active ? (isLight ? 'rgba(217,119,6,0.14)' : 'rgba(245,158,11,0.16)') : tokens.cardBg,
@@ -177,7 +354,10 @@ export function SceneToolbar({
         })}
         <button
           type="button"
-          onClick={() => onPreset('RESET')}
+          onClick={() => {
+            onResetOverview?.();
+            onPreset('RESET');
+          }}
           style={{ borderColor: tokens.borderStrong, backgroundColor: tokens.cardBg, color: tokens.textSecondary }}
           className="px-2 py-1 border inline-flex items-center gap-1 cursor-pointer hover:opacity-90"
           title="Reset camera"
@@ -235,6 +415,39 @@ export function SceneToolbar({
           >
             <Grid3X3 className="w-3 h-3" />
             <span>GRID</span>
+          </button>
+        )}
+        {onToggleCinematicTour && (
+          <button
+            type="button"
+            onClick={onToggleCinematicTour}
+            aria-pressed={cinematicTour}
+            style={{
+              borderColor: cinematicTour ? tokens.accentAmber : tokens.borderStrong,
+              backgroundColor: cinematicTour ? tokens.accentAmber : tokens.cardBg,
+              color: cinematicTour ? (isLight ? '#FFFFFF' : '#0B0F17') : tokens.accentAmber,
+            }}
+            className="px-2 py-1 border inline-flex items-center gap-1 transition-colors cursor-pointer font-bold"
+            title="Auto-loop cinematic camera tour across every model [C]"
+          >
+            <Film className="w-3 h-3" />
+            <span>{cinematicTour ? 'STOP TOUR [C]' : 'CINEMATIC [C]'}</span>
+          </button>
+        )}
+        {isFocused && onResetOverview && (
+          <button
+            type="button"
+            onClick={onResetOverview}
+            style={{
+              borderColor: tokens.accentEmerald,
+              backgroundColor: isLight ? 'rgba(5,150,105,0.12)' : 'rgba(16,185,129,0.14)',
+              color: tokens.accentEmerald,
+            }}
+            className="px-2 py-1 border inline-flex items-center gap-1 transition-colors cursor-pointer font-bold"
+            title="Pull back out to full scene overview"
+          >
+            <Maximize2 className="w-3 h-3" />
+            <span>OVERVIEW</span>
           </button>
         )}
         {extra}

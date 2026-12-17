@@ -14,7 +14,7 @@ import {
   SmdPassive,
   ToroidCoil,
 } from './CadPrimitives';
-import { CadViewportCanvas, CameraRig, SceneToolbar, SpecOverlayCard, type CameraPreset } from './SceneShell';
+import { CadViewportCanvas, CameraRig, SceneToolbar, SpecOverlayCard, useCinematicFocus, type CameraPreset, type FocusWaypoint } from './SceneShell';
 import { useTheme } from '../../theme';
 import { getBrushedMetalBump, getPolymerStippleBump } from './PbrMaterialMaps';
 
@@ -598,6 +598,15 @@ function NetgearRouter({
   );
 }
 
+const ROUTER_WAYPOINTS: Array<FocusWaypoint<string>> = [
+  { id: 'tplink', position: [-3.7, 2.05, 4.15], target: [-3.7, 0.38, 0] },
+  { id: 'dlink', position: [0.3, 2.05, 4.15], target: [0, 0.38, 0] },
+  { id: 'netgear', position: [3.7, 2.15, 4.15], target: [3.7, 0.45, 0] },
+  { id: 'pcb', position: [3.15, 1.55, 2.45], target: [3.7, 0.25, 0] },
+  { id: 'rf-emi', position: [4.65, 1.45, 2.3], target: [3.7, 0.35, 0] },
+  { id: 'magnetics', position: [2.85, 1.25, -2.55], target: [3.7, 0.25, -0.5] },
+];
+
 export function ThreeRoutersScene({
   initialExploded = false,
   initialShowPins = true,
@@ -618,16 +627,21 @@ export function ThreeRoutersScene({
   const [showPins, setShowPins] = React.useState(initialShowPins);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [internalSelectedId, setInternalSelectedId] = React.useState<string>('netgear');
 
-  const selectedId = externalSelectedId ?? internalSelectedId;
-  const setSelectedId = React.useCallback(
-    (id: string) => {
-      setInternalSelectedId(id);
-      onSelectPart?.(id);
-    },
-    [onSelectPart]
-  );
+  const {
+    selectedId,
+    setSelectedId,
+    focused,
+    cinematicTour,
+    focusView,
+    focusTrigger,
+    resetToOverview,
+    toggleCinematicTour,
+    handleUserInteract,
+  } = useCinematicFocus(ROUTER_WAYPOINTS, 'netgear', {
+    externalId: externalSelectedId,
+    onExternalSelect: onSelectPart,
+  });
 
   const selectedSpec = THREE_ROUTER_SPECS.find((s) => s.id === selectedId) || THREE_ROUTER_SPECS[0];
 
@@ -647,6 +661,10 @@ export function ThreeRoutersScene({
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid((v) => !v)}
+        cinematicTour={cinematicTour}
+        onToggleCinematicTour={toggleCinematicTour}
+        isFocused={focused}
+        onResetOverview={resetToOverview}
         badge="STUDIO HARDWARE · TP-LINK · D-LINK · NETGEAR"
       />
 
@@ -660,6 +678,10 @@ export function ThreeRoutersScene({
             elevationPosition={[0.01, 2.2, 13.5]}
             target={[0, exploded ? 0.85 : 0.45, 0]}
             autoRotate={autoRotate}
+            focusView={focusView}
+            focusTrigger={focusTrigger}
+            cinematicOrbit={cinematicTour}
+            onUserInteract={handleUserInteract}
           />
 
           {/* Matte Dark Architectural Studio Table (Matches ref_01.jpg!) */}
