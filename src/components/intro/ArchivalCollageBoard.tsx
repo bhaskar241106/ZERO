@@ -95,7 +95,7 @@ export const FinaleCollageStage: React.FC<FinaleCollageStageProps> = ({
                       src={sc.newspaperUrl}
                       alt={sc.editionTitle}
                       draggable={false}
-                      className="block w-auto h-auto max-w-[24vw] sm:max-w-[210px] max-h-[44vh] object-contain sepia-[0.08]"
+                      className="block w-auto h-auto max-w-[24vw] sm:max-w-[210px] max-h-[44vh] object-contain"
                     />
                   </div>
                   <div className="mt-1.5 flex items-center justify-between font-mono text-[8px] sm:text-[9px] tracking-wider text-[#4A3E31]">
@@ -255,7 +255,7 @@ export const ArchivalCollageModal: React.FC<ArchivalCollageModalProps> = ({
                         <img
                           src={sc.newspaperUrl}
                           alt={sc.editionTitle}
-                          className="w-full max-h-[340px] object-contain mx-auto sepia-[0.08]"
+                          className="w-full max-h-[340px] object-contain mx-auto"
                         />
                         <span className="absolute bottom-2 right-2 px-2 py-0.5 bg-white/95 border border-[#8E7B60] font-mono text-[9px] text-[#1C1814] opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
                           <ZoomIn className="w-2.5 h-2.5" />

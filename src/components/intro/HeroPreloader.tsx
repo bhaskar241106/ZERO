@@ -148,7 +148,7 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
           dustbinEl: dustbinRef.current,
           clearAfter: true,
           onNewspaperStart: () => {
-            setActivePhase('SCENARIO 01 // MADRAS CHRONICLE');
+            setActivePhase('SCENARIO 01 // THE DECCAN HERALD');
             playArchivalNewspaperCue(1);
           },
           onPhotoDumpStart: () => {

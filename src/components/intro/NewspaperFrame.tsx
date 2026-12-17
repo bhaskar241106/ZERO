@@ -90,7 +90,7 @@ export const NewspaperFrame: React.FC<NewspaperFrameProps> = ({
                   alt={title}
                   draggable={false}
                   onError={() => setImgError(true)}
-                  className="block w-auto h-auto max-w-[min(70vw,460px)] max-h-[54vh] sm:max-h-[60vh] object-contain select-none sepia-[0.08] contrast-[1.03]"
+                  className="block w-auto h-auto max-w-[min(70vw,460px)] max-h-[54vh] sm:max-h-[60vh] object-contain select-none contrast-[1.02]"
                 />
               ) : (
                 <div className="w-[min(68vw,420px)] aspect-[3/4] bg-[#E8DFCE] border border-[#2B241D]/60 p-6 flex flex-col justify-between text-[#1F1A15]">

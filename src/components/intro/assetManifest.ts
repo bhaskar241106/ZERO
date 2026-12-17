@@ -136,10 +136,10 @@ export function getIntroScenarioAssets(): ScenarioAssetSet[] {
   return [
     resolveScenarioFolder(1, {
       folioCode: 'FOLIO I // 00.0 – 03.5S',
-      editionTitle: 'THE MADRAS CHRONICLE',
-      locationLine: 'COASTAL CORRIDOR ARCHIVE · PLATE SERIES 01',
-      fallbackTitle: 'THE MADRAS CHRONICLE',
-      fallbackSubtitle: 'Coastal Telegraph & Civic Corridor Dispatch',
+      editionTitle: 'THE DECCAN HERALD',
+      locationLine: 'ANDHRA PRADESH · SRIKAKULAM INCIDENT',
+      fallbackTitle: 'THE DECCAN HERALD',
+      fallbackSubtitle: 'At least 9 dead in stampede at Andhra temple',
     }),
     resolveScenarioFolder(2, {
       folioCode: 'FOLIO II // 03.5 – 07.0S',
