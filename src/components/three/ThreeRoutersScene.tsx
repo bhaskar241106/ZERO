@@ -359,19 +359,19 @@ function TpLinkRouter({
           metalness={0.18}
         />
         {/* Twin Glossy Piano-Black Wing Plates */}
-        <mesh position={[-0.64, 0.315, 0.18]} rotation={[0.04, 0.16, -0.05]} castShadow>
-          <boxGeometry args={[1.05, 0.032, 0.72]} />
+        <mesh position={[-0.64, 0.33, 0.22]} rotation={[0.02, 0.16, -0.04]} castShadow>
+          <boxGeometry args={[1.02, 0.026, 0.64]} />
           <meshPhysicalMaterial color="#101216" roughness={0.08} metalness={0.25} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={1.9} />
         </mesh>
-        <mesh position={[0.64, 0.315, 0.18]} rotation={[0.04, -0.16, 0.05]} castShadow>
-          <boxGeometry args={[1.05, 0.032, 0.72]} />
+        <mesh position={[0.64, 0.33, 0.22]} rotation={[0.02, -0.16, 0.04]} castShadow>
+          <boxGeometry args={[1.02, 0.026, 0.64]} />
           <meshPhysicalMaterial color="#101216" roughness={0.08} metalness={0.25} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={1.9} />
         </mesh>
         {/* Diagonal Louvered Cooling Rib Slats */}
         {[-1.08, -0.94, -0.8, -0.66, -0.52, -0.38].map((lx, i) => (
           <React.Fragment key={i}>
-            <mesh position={[lx, 0.305, -0.18]} rotation={[0, -0.42, 0]}><boxGeometry args={[0.045, 0.022, 0.88]} /><meshStandardMaterial color="#15181D" roughness={0.65} /></mesh>
-            <mesh position={[-lx, 0.305, -0.18]} rotation={[0, 0.42, 0]}><boxGeometry args={[0.045, 0.022, 0.88]} /><meshStandardMaterial color="#15181D" roughness={0.65} /></mesh>
+            <mesh position={[lx, 0.308, -0.28]} rotation={[0, -0.42, 0]}><boxGeometry args={[0.042, 0.018, 0.64]} /><meshStandardMaterial color="#15181D" roughness={0.65} /></mesh>
+            <mesh position={[-lx, 0.308, -0.28]} rotation={[0, 0.42, 0]}><boxGeometry args={[0.042, 0.018, 0.64]} /><meshStandardMaterial color="#15181D" roughness={0.65} /></mesh>
           </React.Fragment>
         ))}
         {/* Front 6-LED Status Array */}

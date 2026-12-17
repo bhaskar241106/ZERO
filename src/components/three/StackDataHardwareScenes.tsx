@@ -516,7 +516,7 @@ export function HardwareEngineeringScene() {
               {/* Broad Hexagonal Perforated Cooling Intake Grille */}
               <mesh position={[-0.44, 0.62, 1.56]} castShadow>
                 <boxGeometry args={[1.92, 0.88, 0.025]} />
-                <meshStandardMaterial color="#1E2228" bumpMap={meshBump} bumpScale={0.042} metalness={0.65} roughness={0.42} />
+                <meshStandardMaterial color="#6D747E" map={meshBump} bumpMap={meshBump} bumpScale={0.045} metalness={0.72} roughness={0.36} />
               </mesh>
               {/* Machined Power Button + Amber/Green LEDs */}
               <mesh position={[-1.22, 1.14, 1.56]} rotation={[Math.PI / 2, 0, 0]}>
@@ -916,7 +916,7 @@ export function AuditGapsScene() {
           {pins && (
             <group>
               <CalloutPin from={[-4.5, 2.7, -2.2]} to={[-4.5, 3.25, -2.2]} label="VERCEL + BACKEND RACK" color="#38BDF8" />
-              <CalloutPin from={[4.45, 2.35, -2.2]} to={[4.45, 3.05, -2.2]} label="SUPABASE DB COLUMN" color="#10B981" />
+              <CalloutPin from={[4.45, 2.05, -2.2]} to={[4.15, 2.38, -1.85]} label="SUPABASE DB COLUMN" color="#10B981" />
               <CalloutPin from={[-1.2, 1.35 + exp * 0.4, 1.45]} to={[-1.8, 2.15 + exp * 0.4, 1.9]} label="8× AUDIT DIAGNOSTIC UNITS" sub="G-01..G-08 FAULT MODULES" color="#EF4444" onClick={() => setSel('g1')} />
               <CalloutPin from={[2.65, 1.85 + exp * 0.4, 1.45]} to={[2.9, 2.55 + exp * 0.4, 1.8]} label="NPM AUDIT / PENTEST SCOPE" sub="NOT VERIFIED" color="#F59E0B" onClick={() => setSel('g6')} />
             </group>

@@ -1,8 +1,7 @@
 import * as React from 'react';
-import { ChevronLeft, ChevronRight, Grid, Image, Layers, Maximize2, Moon, Sun, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Grid, Maximize2, Moon, Sun, X } from 'lucide-react';
 import { ThemeProvider, useTheme, type ThemeMode } from './theme';
 import { ThreeRoutersScene } from './components/three/ThreeRoutersScene';
-import { StudioRenderStage } from './components/three/SceneShell';
 import {
   EcosystemHierarchyScene,
   CommandWorkstationScene,
@@ -24,21 +23,20 @@ interface SlideMeta {
   title: string;
   badge: string;
   short: string;
-  refImg: string;
 }
 
 const SLIDES: SlideMeta[] = [
-  { num: 1, kicker: '01 // INITIAL HARDWARE GATEWAYS', title: 'HERO: Multi-Router Edge & Operations Ecosystem', badge: 'TP-LINK · D-LINK · NETGEAR', short: '3 Real Routers', refImg: './refs/ref_01.jpg' },
-  { num: 2, kicker: '02 // UNIFIED ECOSYSTEM TOPOLOGY', title: 'The Complete HERO Ecosystem', badge: '7 REAL-WORLD SYSTEMS', short: 'Civic Campus', refImg: './refs/ref_02.jpg' },
-  { num: 3, kicker: '03 // COMMAND & FIELD INFRASTRUCTURE', title: 'Command and Field Operations', badge: 'EOC FLOOR + FIELD RIG', short: 'EOC & Field', refImg: './refs/ref_03.jpg' },
-  { num: 4, kicker: '04 // RESILIENT DUAL-PATH INGRESS', title: 'Citizen SOS and Emergency Communication', badge: '5G TOWER + GSM APPLIANCE', short: 'SOS Dual-Path', refImg: './refs/ref_04.jpg' },
-  { num: 5, kicker: '05 // CORRELATION, DISPATCH & GIS', title: 'Incident Intelligence, Dispatch and Escalation', badge: 'DISPATCH APPLIANCE · 1,088', short: 'GIS & Dispatch', refImg: './refs/ref_05.jpg' },
-  { num: 6, kicker: '06 // VERIFIED SOFTWARE STACK', title: 'Complete Technical Architecture', badge: '3D STACK + PYTHON LOGO', short: 'Tech Pipeline', refImg: './refs/ref_06.jpg' },
-  { num: 7, kicker: '07 // DATA FLOW & OFFLINE RESILIENCE', title: 'Database, Realtime, GIS and Offline Resilience', badge: 'REAL-TIME JS + 26 WAL', short: 'DB & Sync', refImg: './refs/ref_07.jpg' },
-  { num: 8, kicker: '08 // INDUSTRIAL & ARCHITECTURAL CAD', title: 'Engineering and 3D Infrastructure Design', badge: 'EXPLODABLE HARDWARE', short: '3D CAD Hardware', refImg: './refs/ref_08.jpg' },
-  { num: 9, kicker: '09 // DEFENSE-IN-DEPTH & SUBSYSTEM', title: 'Security Architecture and Restricted GhostESP', badge: 'VAULT 72% · GHOSTESP 28%', short: 'Security + GhostESP', refImg: './refs/ref_09.jpg' },
-  { num: 10, kicker: '10 // TRANSPARENT AUDIT MATRIX', title: 'Deployment, Validation and Engineering Gaps', badge: 'FLEET + DIAGNOSTIC BENCH', short: 'Audit & Gaps', refImg: './refs/ref_10.jpg' },
-  { num: 11, kicker: '11 // UNIFIED INFRASTRUCTURE VISION', title: 'HERO: A Connected Emergency Response Future', badge: 'SMART-CITY SYNTHESIS', short: 'Unified Future', refImg: './refs/ref_11.jpg' },
+  { num: 1, kicker: '01 // INITIAL HARDWARE GATEWAYS', title: 'HERO: Multi-Router Edge & Operations Ecosystem', badge: 'TP-LINK · D-LINK · NETGEAR', short: '3 Real Routers' },
+  { num: 2, kicker: '02 // UNIFIED ECOSYSTEM TOPOLOGY', title: 'The Complete HERO Ecosystem', badge: '7 REAL-WORLD SYSTEMS', short: 'Civic Campus' },
+  { num: 3, kicker: '03 // COMMAND & FIELD INFRASTRUCTURE', title: 'Command and Field Operations', badge: 'EOC FLOOR + FIELD RIG', short: 'EOC & Field' },
+  { num: 4, kicker: '04 // RESILIENT DUAL-PATH INGRESS', title: 'Citizen SOS and Emergency Communication', badge: '5G TOWER + GSM APPLIANCE', short: 'SOS Dual-Path' },
+  { num: 5, kicker: '05 // CORRELATION, DISPATCH & GIS', title: 'Incident Intelligence, Dispatch and Escalation', badge: 'DISPATCH APPLIANCE · 1,088', short: 'GIS & Dispatch' },
+  { num: 6, kicker: '06 // VERIFIED SOFTWARE STACK', title: 'Complete Technical Architecture', badge: '3D STACK + PYTHON LOGO', short: 'Tech Pipeline' },
+  { num: 7, kicker: '07 // DATA FLOW & OFFLINE RESILIENCE', title: 'Database, Realtime, GIS and Offline Resilience', badge: 'REAL-TIME JS + 26 WAL', short: 'DB & Sync' },
+  { num: 8, kicker: '08 // INDUSTRIAL & ARCHITECTURAL CAD', title: 'Engineering and 3D Infrastructure Design', badge: 'EXPLODABLE HARDWARE', short: '3D CAD Hardware' },
+  { num: 9, kicker: '09 // DEFENSE-IN-DEPTH & SUBSYSTEM', title: 'Security Architecture and Restricted GhostESP', badge: 'VAULT 72% · GHOSTESP 28%', short: 'Security + GhostESP' },
+  { num: 10, kicker: '10 // TRANSPARENT AUDIT MATRIX', title: 'Deployment, Validation and Engineering Gaps', badge: 'FLEET + DIAGNOSTIC BENCH', short: 'Audit & Gaps' },
+  { num: 11, kicker: '11 // UNIFIED INFRASTRUCTURE VISION', title: 'HERO: A Connected Emergency Response Future', badge: 'SMART-CITY SYNTHESIS', short: 'Unified Future' },
 ];
 
 function AppShell({
@@ -55,7 +53,6 @@ function AppShell({
 
   const [current, setCurrent] = React.useState<number>(initialSlide);
   const [gridOpen, setGridOpen] = React.useState(false);
-  const [viewMode, setViewMode] = React.useState<'cad' | 'studio'>('cad');
 
   const goTo = React.useCallback((n: number) => {
     setCurrent(Math.max(1, Math.min(11, n)));
@@ -69,7 +66,6 @@ function AppShell({
       else if (e.key === 'ArrowLeft') goTo(current - 1);
       else if (e.key.toLowerCase() === 'g') setGridOpen((v) => !v);
       else if (e.key.toLowerCase() === 't') toggleTheme();
-      else if (e.key.toLowerCase() === 'r') setViewMode((v) => (v === 'cad' ? 'studio' : 'cad'));
       else if (e.key.toLowerCase() === 'f') {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
         else document.exitFullscreen?.();
@@ -134,20 +130,6 @@ function AppShell({
         </nav>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setViewMode((v) => (v === 'cad' ? 'studio' : 'cad'))}
-            style={{
-              borderColor: viewMode === 'studio' ? tokens.accentAmber : tokens.borderStrong,
-              backgroundColor: viewMode === 'studio' ? tokens.accentAmber : tokens.cardBg,
-              color: viewMode === 'studio' ? (isLight ? '#FFFFFF' : '#0B0F17') : tokens.accentAmber,
-            }}
-            className="px-2.5 py-1 border font-mono text-[10px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
-            title="Switch between the interactive 3D model and the supplied reference image [R]"
-          >
-            {viewMode === 'studio' ? <Layers className="w-3 h-3" /> : <Image className="w-3 h-3" />}
-            <span>{viewMode === 'studio' ? '3D MODEL [R]' : 'REFERENCE [R]'}</span>
-          </button>
           <button
             type="button"
             onClick={toggleTheme}
@@ -255,11 +237,7 @@ function AppShell({
             </aside>
 
             <section className="col-span-9 min-h-0">
-              {viewMode === 'studio' ? (
-                <StudioRenderStage src={meta.refImg} title={meta.title} badge={meta.badge} onBackToCad={() => setViewMode('cad')} />
-              ) : (
-                <ThreeRoutersScene initialExploded={initialExplode} initialShowPins={true} captureMode={captureMode} />
-              )}
+              <ThreeRoutersScene initialExploded={initialExplode} initialShowPins={true} captureMode={captureMode} />
             </section>
           </div>
         ) : (
@@ -282,22 +260,16 @@ function AppShell({
             </div>
 
             <div className="flex-1 min-h-0">
-              {viewMode === 'studio' ? (
-                <StudioRenderStage src={meta.refImg} title={meta.title} badge={meta.badge} onBackToCad={() => setViewMode('cad')} />
-              ) : (
-                <>
-                  {current === 2 && <EcosystemHierarchyScene />}
-                  {current === 3 && <CommandWorkstationScene />}
-                  {current === 4 && <SosDualPathScene />}
-                  {current === 5 && <GisDispatchScene />}
-                  {current === 6 && <TechStackScene3D />}
-                  {current === 7 && <DatabaseSyncScene />}
-                  {current === 8 && <HardwareEngineeringScene />}
-                  {current === 9 && <SecurityGhostEspScene />}
-                  {current === 10 && <AuditGapsScene />}
-                  {current === 11 && <UnifiedFutureScene />}
-                </>
-              )}
+              {current === 2 && <EcosystemHierarchyScene />}
+              {current === 3 && <CommandWorkstationScene />}
+              {current === 4 && <SosDualPathScene />}
+              {current === 5 && <GisDispatchScene />}
+              {current === 6 && <TechStackScene3D />}
+              {current === 7 && <DatabaseSyncScene />}
+              {current === 8 && <HardwareEngineeringScene />}
+              {current === 9 && <SecurityGhostEspScene />}
+              {current === 10 && <AuditGapsScene />}
+              {current === 11 && <UnifiedFutureScene />}
             </div>
           </div>
         )}
@@ -308,7 +280,7 @@ function AppShell({
         className="h-[34px] px-4 border-t flex items-center justify-between font-mono text-[10px] shrink-0 transition-colors"
         style={{ borderColor: tokens.border, backgroundColor: tokens.headerBg, color: tokens.textMuted }}
       >
-        <span>HERO // REAL-WORLD 3D ARCHITECTURE &amp; HARDWARE DOSSIER · DRAG TO ORBIT · [R] PHOTO REF · [G] INDEX · [T] THEME</span>
+        <span>HERO // REAL-WORLD 3D ARCHITECTURE &amp; HARDWARE DOSSIER · DRAG TO ORBIT · [G] INDEX · [T] THEME</span>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -375,21 +347,18 @@ function AppShell({
                         : 'rgba(245,158,11,0.14)'
                       : tokens.cardBg,
                   }}
-                  className="p-2.5 border text-left transition-all cursor-pointer hover:brightness-110 flex flex-col gap-2"
+                  className="p-3.5 border text-left transition-all cursor-pointer hover:brightness-110 flex flex-col justify-between gap-2"
                 >
-                  <div className="w-full h-24 overflow-hidden border" style={{ borderColor: tokens.border }}>
-                    <img src={s.refImg} alt={s.title} className="w-full h-full object-cover" />
-                  </div>
                   <div>
-                    <div className="font-mono text-[10px] font-bold mb-0.5" style={{ color: tokens.accentAmber }}>
+                    <div className="font-mono text-[10px] font-bold mb-1" style={{ color: tokens.accentAmber }}>
                       SLIDE {String(s.num).padStart(2, '0')} // {s.short}
                     </div>
-                    <div className="font-display font-bold text-xs mb-1 leading-snug" style={{ color: tokens.textPrimary }}>
+                    <div className="font-display font-bold text-sm mb-1.5 leading-snug" style={{ color: tokens.textPrimary }}>
                       {s.title}
                     </div>
-                    <div className="font-mono text-[9px]" style={{ color: tokens.textMuted }}>
-                      {s.badge}
-                    </div>
+                  </div>
+                  <div className="font-mono text-[9.5px] pt-2 border-t" style={{ borderColor: tokens.border, color: tokens.textMuted }}>
+                    {s.badge}
                   </div>
                 </button>
               );

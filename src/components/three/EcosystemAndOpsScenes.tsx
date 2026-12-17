@@ -179,7 +179,7 @@ export function EcosystemHierarchyScene() {
 
           {pins && (
             <group>
-              <CalloutPin from={[-1.4, 3.85 + exp * 0.9, -2.55]} to={[-1.6, 4.45 + exp * 0.9, -2.55]} label="STATE CAPITOL HQ" sub="/admin · HELIPAD + STEEL EXOSKELETON" color="#DC2626" onClick={() => setSel('state')} />
+              <CalloutPin from={[-1.4, 3.85 + exp * 0.9, -2.55]} to={[-2.95, 3.8 + exp * 0.9, -2.55]} label="STATE CAPITOL HQ" sub="/admin · HELIPAD + STEEL EXOSKELETON" color="#DC2626" onClick={() => setSel('state')} />
               <CalloutPin from={[1.4, 2.1 + exp * 0.5, -2.55]} to={[1.6, 2.95 + exp * 0.5, -2.7]} label="DISTRICT TERRACED EOC" sub="/command · SOLAR PV + TERRACES" color="#D97706" onClick={() => setSel('district')} />
               <CalloutPin from={[1.9, 1.9 + exp * 0.45, 1.7]} to={[2.5, 2.8 + exp * 0.45, 1.9]} label="CITY GLASS ROTUNDA" sub="/city/* · DISPATCHSERVICE" color="#0284C7" onClick={() => setSel('city')} />
               <CalloutPin from={[-1.15, 1.25, 2.2]} to={[-1.15, 2.15, 2.95]} label="POLICE PRECINCT" sub="/station · MOTOR POOL" color="#2563EB" onClick={() => setSel('station')} />
@@ -240,14 +240,14 @@ export function CommandWorkstationScene() {
         badge="ARCHITECTURAL EOC FLOOR + GARAGE BAY"
       />
       <div className="relative flex-1 min-h-0">
-        <CadViewportCanvas cameraPosition={[5.6, 4.4, 11.2]} fov={34} gridSize={32} studioTone="dark" studioFloorColor="#15171C" showGrid={showGrid}>
+        <CadViewportCanvas cameraPosition={[6.2, 4.6, 11.8]} fov={34} gridSize={32} studioTone="dark" studioFloorColor="#15171C" showGrid={showGrid}>
           <CameraRig
             preset={preset}
             presetTrigger={trigger}
-            isoPosition={[5.6, 4.4, 11.2]}
+            isoPosition={[6.2, 4.6, 11.8]}
             topPosition={[0.01, 13.5, 0.01]}
             elevationPosition={[0.01, 2.2, 10.6]}
-            target={[0.2, 1.55, -0.3]}
+            target={[0.2, 1.45, -0.3]}
             autoRotate={autoRotate}
           />
 
@@ -372,7 +372,7 @@ export function CommandWorkstationScene() {
 
           {pins && (
             <group>
-              <CalloutPin from={[-1.0, 3.45 + exp * 0.3, -3.5]} to={[-1.0, 3.95 + exp * 0.3, -3.5]} label="2×4 GIS & RADAR WALL" sub="8-SCREEN PANORAMIC TELEMETRY" color="#38BDF8" onClick={() => setSel('monitors')} />
+              <CalloutPin from={[-1.0, 3.45 + exp * 0.3, -3.5]} to={[-1.0, 3.45 + exp * 0.3, -2.6]} label="2×4 GIS & RADAR WALL" sub="8-SCREEN PANORAMIC TELEMETRY" color="#38BDF8" onClick={() => setSel('monitors')} />
               <CalloutPin from={[-0.95, 1.15 + exp * 0.25, -0.95]} to={[-2.2, 1.9 + exp * 0.25, 0.2]} label="3-BAY DISPATCH CONSOLE" sub="DUAL MONITORS · MICS · CHAIRS" color="#F59E0B" onClick={() => setSel('console')} />
               <CalloutPin from={[-4.75, 2.55, -2.55]} to={[-4.75, 3.3, -2.3]} label="42U STATION SERVER RACK" sub="ELECTRON 42.4.1 (/station)" color="#10B981" onClick={() => setSel('station-node')} />
               <CalloutPin from={[4.15, 1.05, -0.35]} to={[4.15, 2.25, 0.2]} label="GARAGE BAY · POLICE SUV" sub="INTERCEPTOR + PELICAN CASE" color="#EF4444" onClick={() => setSel('field-unit')} />
@@ -428,11 +428,11 @@ export function SosDualPathScene() {
         badge="DUAL-PATH SOS INGRESS · STUDIO STAGE"
       />
       <div className="relative flex-1 min-h-0">
-        <CadViewportCanvas cameraPosition={[2.6, 3.6, 10.6]} fov={32} gridSize={36} studioTone="light" showGrid={showGrid}>
+        <CadViewportCanvas cameraPosition={[2.6, 3.8, 11.4]} fov={32} gridSize={36} studioTone="light" showGrid={showGrid}>
           <CameraRig
             preset={preset}
             presetTrigger={trigger}
-            isoPosition={[2.6, 3.6, 10.6]}
+            isoPosition={[2.6, 3.8, 11.4]}
             topPosition={[0.01, 13.8, 0.01]}
             elevationPosition={[0.01, 2.2, 11.8]}
             target={[0.2, 1.15, 0]}
@@ -539,7 +539,7 @@ export function SosDualPathScene() {
           {pins && (
             <group>
               <CalloutPin from={[-4.0, 2.55, 0]} to={[-4.0, 3.2, 0.2]} label="EXPLODED SAFEWALK IPHONE" sub="6 STANDING HARDWARE LAYERS" color="#DC2626" onClick={() => setSel('device')} />
-              <CalloutPin from={[-0.45, 2.85, -0.65]} to={[-0.45, 3.35, -0.65]} label="PATH A // 5G CELL TOWER" sub="HTTPS TLS + SHA-256" color="#059669" onClick={() => setSel('pathA')} />
+              <CalloutPin from={[-0.45, 2.65, -0.65]} to={[-0.45, 2.85, -0.25]} label="PATH A // 5G CELL TOWER" sub="HTTPS TLS + SHA-256" color="#059669" onClick={() => setSel('pathA')} />
               <CalloutPin from={[0.65, 1.35, 0.65]} to={[0.65, 2.05, 1.1]} label="PATH B // GSM GATEWAY" sub="/receiver · 4× ANTENNAS" color="#D97706" onClick={() => setSel('pathB')} />
               <CalloutPin from={[3.9, 2.25, -0.2]} to={[3.9, 3.05, -0.2]} label="BACKEND :5001 + DB CLUSTERS" sub="SERVER RACK + POSTGRES" color="#0284C7" onClick={() => setSel('pathA')} />
             </group>
