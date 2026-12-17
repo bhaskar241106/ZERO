@@ -1,56 +1,97 @@
 /**
- * Procedural Web Audio synthesizer for bold, cinematic camera glides, sub-bass impacts,
- * sweeping servo/air whooshes, and multi-harmonic transition cues.
- * Routed through a master dynamics compressor so sound is big and punchy without clipping.
+ * Studio Foley & Cinematic Scoring Sound Engine (Web Audio API).
+ * Synthesizes realistic physical broadsheet paper snaps, stereo-panned photo-print
+ * tosses, mechanical camera shutter & latch detents, hydraulic gimbal glides,
+ * and warm acoustic scoring-stage swells routed through a procedural room reverb
+ * and dynamics compressor (zero dry synthetic beeps).
  */
 
 let audioCtx: AudioContext | null = null;
-let masterBus: AudioNode | null = null;
+let dryBus: GainNode | null = null;
+let wetBus: GainNode | null = null;
 let noiseBuffer: AudioBuffer | null = null;
 let soundEnabled = true;
 const listeners = new Set<(enabled: boolean) => void>();
 
-function getAudioContext(): { ctx: AudioContext; out: AudioNode } | null {
+function createStudioImpulse(ctx: AudioContext, duration = 1.15, decay = 2.6): AudioBuffer {
+  const rate = ctx.sampleRate;
+  const length = Math.floor(rate * duration);
+  const impulse = ctx.createBuffer(2, length, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < length; i++) {
+      const env = Math.pow(1 - i / length, decay);
+      const white = Math.random() * 2 - 1;
+      // Warm wooden room damping (roll off harsh high hiss in reverb tail)
+      lp = lp * 0.72 + white * 0.28;
+      data[i] = lp * env;
+    }
+  }
+  return impulse;
+}
+
+function getAudioEngine(): { ctx: AudioContext; dry: AudioNode; wet: AudioNode } | null {
   if (typeof window === 'undefined') return null;
-  const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const Ctor =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
+
   if (!audioCtx) {
     audioCtx = new Ctor();
-    const preGain = audioCtx.createGain();
-    preGain.gain.value = 1.45;
+
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.value = 1.25;
 
     const compressor = audioCtx.createDynamicsCompressor();
-    compressor.threshold.setValueAtTime(-8, audioCtx.currentTime);
-    compressor.knee.setValueAtTime(12, audioCtx.currentTime);
-    compressor.ratio.setValueAtTime(10, audioCtx.currentTime);
-    compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
-    compressor.release.setValueAtTime(0.22, audioCtx.currentTime);
+    compressor.threshold.setValueAtTime(-10, audioCtx.currentTime);
+    compressor.knee.setValueAtTime(14, audioCtx.currentTime);
+    compressor.ratio.setValueAtTime(8, audioCtx.currentTime);
+    compressor.attack.setValueAtTime(0.004, audioCtx.currentTime);
+    compressor.release.setValueAtTime(0.24, audioCtx.currentTime);
 
-    preGain.connect(compressor);
+    const dry = audioCtx.createGain();
+    dry.gain.value = 0.92;
+
+    const wet = audioCtx.createGain();
+    wet.gain.value = 0.34;
+
+    const convolver = audioCtx.createConvolver();
+    convolver.buffer = createStudioImpulse(audioCtx, 1.25, 2.8);
+
+    dry.connect(masterGain);
+    wet.connect(convolver);
+    convolver.connect(masterGain);
+
+    masterGain.connect(compressor);
     compressor.connect(audioCtx.destination);
-    masterBus = preGain;
+
+    dryBus = dry;
+    wetBus = wet;
   }
+
   if (audioCtx.state === 'suspended') {
     void audioCtx.resume().catch(() => {});
   }
-  return masterBus ? { ctx: audioCtx, out: masterBus } : null;
+
+  return dryBus && wetBus ? { ctx: audioCtx, dry: dryBus, wet: wetBus } : null;
 }
 
 function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
   if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
-  const len = Math.floor(ctx.sampleRate * 1.2);
+  const len = Math.floor(ctx.sampleRate * 1.4);
   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
   const data = buf.getChannelData(0);
-  // Rich pink-ish broadband noise for massive air/whoosh sweeps
   let b0 = 0;
   let b1 = 0;
   let b2 = 0;
   for (let i = 0; i < len; i++) {
     const white = Math.random() * 2 - 1;
-    b0 = 0.997 * b0 + white * 0.045;
-    b1 = 0.985 * b1 + white * 0.05;
-    b2 = 0.95 * b2 + white * 0.075;
-    data[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + white * 0.22) * 1.15));
+    b0 = 0.996 * b0 + white * 0.045;
+    b1 = 0.985 * b1 + white * 0.055;
+    b2 = 0.95 * b2 + white * 0.085;
+    data[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + white * 0.28) * 1.1));
   }
   noiseBuffer = buf;
   return buf;
@@ -59,16 +100,18 @@ function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
 export function initAudioUnlock(): () => void {
   if (typeof window === 'undefined') return () => {};
   const unlock = () => {
-    const res = getAudioContext();
-    if (res && res.ctx.state === 'suspended') {
-      void res.ctx.resume().catch(() => {});
+    const eng = getAudioEngine();
+    if (eng && eng.ctx.state === 'suspended') {
+      void eng.ctx.resume().catch(() => {});
     }
   };
   window.addEventListener('pointerdown', unlock, { passive: true });
   window.addEventListener('keydown', unlock, { passive: true });
+  window.addEventListener('touchstart', unlock, { passive: true });
   return () => {
     window.removeEventListener('pointerdown', unlock);
     window.removeEventListener('keydown', unlock);
+    window.removeEventListener('touchstart', unlock);
   };
 }
 
@@ -79,7 +122,7 @@ export function isSoundEnabled(): boolean {
 export function setSoundEnabled(enabled: boolean): void {
   soundEnabled = enabled;
   if (enabled) {
-    getAudioContext();
+    getAudioEngine();
   }
   listeners.forEach((fn) => fn(soundEnabled));
 }
@@ -89,241 +132,368 @@ export function subscribeSound(fn: (enabled: boolean) => void): () => void {
   return () => listeners.delete(fn);
 }
 
-function playTone(
+function connectWithPan(
   ctx: AudioContext,
-  out: AudioNode,
+  node: AudioNode,
+  dry: AudioNode,
+  wet: AudioNode,
+  pan = 0,
+  wetSend = 0.5
+) {
+  if (typeof ctx.createStereoPanner === 'function' && pan !== 0) {
+    const panner = ctx.createStereoPanner();
+    panner.pan.setValueAtTime(Math.max(-0.95, Math.min(0.95, pan)), ctx.currentTime);
+    node.connect(panner);
+    panner.connect(dry);
+    if (wetSend > 0) {
+      const send = ctx.createGain();
+      send.gain.value = wetSend;
+      panner.connect(send);
+      send.connect(wet);
+    }
+  } else {
+    node.connect(dry);
+    if (wetSend > 0) {
+      const send = ctx.createGain();
+      send.gain.value = wetSend;
+      node.connect(send);
+      send.connect(wet);
+    }
+  }
+}
+
+/** Organic detuned warm chord/swell voice (never dry sine beeps) */
+function playWarmVoice(
+  eng: { ctx: AudioContext; dry: AudioNode; wet: AudioNode },
   {
-    freqStart,
+    freq,
     freqEnd,
     duration,
     delay = 0,
-    gain = 0.25,
-    type = 'sine',
-    lowpassHz,
+    gain = 0.16,
+    cutoff = 950,
+    attack = 0.04,
+    pan = 0,
+    wetSend = 0.75,
   }: {
-    freqStart: number;
+    freq: number;
     freqEnd?: number;
     duration: number;
     delay?: number;
     gain?: number;
-    type?: OscillatorType;
-    lowpassHz?: number;
+    cutoff?: number;
+    attack?: number;
+    pan?: number;
+    wetSend?: number;
   }
 ) {
+  const { ctx, dry, wet } = eng;
   const now = ctx.currentTime + delay;
-  const osc = ctx.createOscillator();
-  const amp = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freqStart, now);
-  if (freqEnd && freqEnd !== freqStart) {
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
-  }
-  amp.gain.setValueAtTime(0.0001, now);
-  amp.gain.linearRampToValueAtTime(gain, now + Math.min(0.03, duration * 0.22));
-  amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-  if (lowpassHz) {
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(lowpassHz, now);
-    osc.connect(lp);
-    lp.connect(amp);
-  } else {
-    osc.connect(amp);
-  }
-  amp.connect(out);
-  osc.start(now);
-  osc.stop(now + duration + 0.04);
-}
+  const oscA = ctx.createOscillator();
+  const oscB = ctx.createOscillator();
+  oscA.type = 'sawtooth';
+  oscB.type = 'triangle';
+  oscA.frequency.setValueAtTime(freq * 0.997, now);
+  oscB.frequency.setValueAtTime(freq * 1.003, now);
 
-function playFilteredGlide(
-  ctx: AudioContext,
-  out: AudioNode,
-  {
-    filterStart,
-    filterEnd,
-    duration,
-    gain = 0.42,
-    q = 1.4,
-  }: {
-    filterStart: number;
-    filterEnd: number;
-    duration: number;
-    gain?: number;
-    q?: number;
+  if (freqEnd && freqEnd !== freq) {
+    oscA.frequency.exponentialRampToValueAtTime(Math.max(24, freqEnd * 0.997), now + duration);
+    oscB.frequency.exponentialRampToValueAtTime(Math.max(24, freqEnd * 1.003), now + duration);
   }
-) {
-  const now = ctx.currentTime;
-  const src = ctx.createBufferSource();
-  src.buffer = getNoiseBuffer(ctx);
 
   const filter = ctx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.Q.setValueAtTime(q, now);
-  filter.frequency.setValueAtTime(filterStart, now);
-  filter.frequency.exponentialRampToValueAtTime(Math.max(40, filterEnd), now + duration);
+  filter.type = 'lowpass';
+  filter.Q.setValueAtTime(1.1, now);
+  filter.frequency.setValueAtTime(cutoff * 0.55, now);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(120, cutoff), now + Math.min(0.18, duration * 0.4));
+  filter.frequency.exponentialRampToValueAtTime(Math.max(100, cutoff * 0.4), now + duration);
 
   const amp = ctx.createGain();
   amp.gain.setValueAtTime(0.0001, now);
-  amp.gain.linearRampToValueAtTime(gain, now + duration * 0.22);
+  amp.gain.linearRampToValueAtTime(gain, now + attack);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  oscA.connect(filter);
+  oscB.connect(filter);
+  filter.connect(amp);
+  connectWithPan(ctx, amp, dry, wet, pan, wetSend);
+
+  oscA.start(now);
+  oscB.start(now);
+  oscA.stop(now + duration + 0.05);
+  oscB.stop(now + duration + 0.05);
+}
+
+/** Realistic physical paper / air whoosh sweep */
+function playFoleyNoise(
+  eng: { ctx: AudioContext; dry: AudioNode; wet: AudioNode },
+  {
+    filterType = 'bandpass',
+    freqStart,
+    freqEnd,
+    duration,
+    delay = 0,
+    gain = 0.28,
+    q = 1.2,
+    attack = 0.025,
+    pan = 0,
+    wetSend = 0.4,
+  }: {
+    filterType?: BiquadFilterType;
+    freqStart: number;
+    freqEnd: number;
+    duration: number;
+    delay?: number;
+    gain?: number;
+    q?: number;
+    attack?: number;
+    pan?: number;
+    wetSend?: number;
+  }
+) {
+  const { ctx, dry, wet } = eng;
+  const now = ctx.currentTime + delay;
+
+  const src = ctx.createBufferSource();
+  src.buffer = getNoiseBuffer(ctx);
+  // Randomize buffer start offset slightly so consecutive paper slaps sound organic
+  const offset = Math.random() * 0.35;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = filterType;
+  filter.Q.setValueAtTime(q, now);
+  filter.frequency.setValueAtTime(freqStart, now);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, now);
+  amp.gain.linearRampToValueAtTime(gain, now + Math.min(attack, duration * 0.45));
   amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
   src.connect(filter);
   filter.connect(amp);
-  amp.connect(out);
-  src.start(now);
-  src.stop(now + duration + 0.04);
+  connectWithPan(ctx, amp, dry, wet, pan, wetSend);
+
+  src.start(now, offset, duration + 0.05);
 }
 
-/** Deep cinematic sub-bass impact + resonant swell */
-function playSubImpact(ctx: AudioContext, out: AudioNode, startHz = 92, endHz = 38, duration = 0.52, gain = 0.45) {
-  playTone(ctx, out, { freqStart: startHz, freqEnd: endHz, duration, gain, type: 'sine' });
-  playTone(ctx, out, { freqStart: startHz * 1.5, freqEnd: endHz * 1.5, duration: duration * 0.85, gain: gain * 0.45, type: 'triangle', lowpassHz: 280 });
+/** Tactile wooden-desk thump + camera shutter micro-click */
+function playMechanicalImpact(
+  eng: { ctx: AudioContext; dry: AudioNode; wet: AudioNode },
+  {
+    thumpHz = 82,
+    clickHz = 1950,
+    delay = 0,
+    thumpGain = 0.38,
+    clickGain = 0.14,
+    pan = 0,
+  }: {
+    thumpHz?: number;
+    clickHz?: number;
+    delay?: number;
+    thumpGain?: number;
+    clickGain?: number;
+    pan?: number;
+  }
+) {
+  const { ctx, dry, wet } = eng;
+  const now = ctx.currentTime + delay;
+
+  // Low damped wood/chassis thump
+  const body = ctx.createOscillator();
+  const bodyAmp = ctx.createGain();
+  body.type = 'sine';
+  body.frequency.setValueAtTime(thumpHz * 1.45, now);
+  body.frequency.exponentialRampToValueAtTime(Math.max(28, thumpHz * 0.55), now + 0.16);
+  bodyAmp.gain.setValueAtTime(0.0001, now);
+  bodyAmp.gain.linearRampToValueAtTime(thumpGain, now + 0.006);
+  bodyAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+  body.connect(bodyAmp);
+  connectWithPan(ctx, bodyAmp, dry, wet, pan, 0.35);
+  body.start(now);
+  body.stop(now + 0.26);
+
+  // Crisp 18ms precision mechanical click transient
+  playFoleyNoise(eng, {
+    filterType: 'bandpass',
+    freqStart: clickHz,
+    freqEnd: clickHz * 0.65,
+    duration: 0.032,
+    delay,
+    gain: clickGain,
+    q: 2.8,
+    attack: 0.003,
+    pan,
+    wetSend: 0.25,
+  });
 }
 
-/** Big cinematic camera glide when focusing into a model or pulling back to overview */
+/** Smooth cinematic camera glide when focusing into a 3D model or returning to overview */
 export function playCameraGlide(zoomIn: boolean): void {
   if (!soundEnabled) return;
-  const res = getAudioContext();
-  if (!res) return;
-  const { ctx, out } = res;
+  const eng = getAudioEngine();
+  if (!eng) return;
 
   if (zoomIn) {
-    playSubImpact(ctx, out, 98, 42, 0.55, 0.44);
-    playFilteredGlide(ctx, out, { filterStart: 160, filterEnd: 920, duration: 0.52, gain: 0.48, q: 1.3 });
-    playTone(ctx, out, { freqStart: 164.81, freqEnd: 220, duration: 0.48, gain: 0.22, type: 'triangle', lowpassHz: 900 });
-    playTone(ctx, out, { freqStart: 329.63, duration: 0.42, delay: 0.04, gain: 0.16, type: 'sine' });
-    playTone(ctx, out, { freqStart: 659.25, duration: 0.45, delay: 0.09, gain: 0.14, type: 'sine' });
+    playMechanicalImpact(eng, { thumpHz: 74, clickHz: 2400, thumpGain: 0.36, clickGain: 0.16 });
+    playFoleyNoise(eng, { freqStart: 160, freqEnd: 880, duration: 0.54, gain: 0.34, q: 1.1, attack: 0.06 });
+    // Warm D-minor/sus cinematic chord swell
+    playWarmVoice(eng, { freq: 146.83, freqEnd: 164.81, duration: 0.62, gain: 0.16, cutoff: 720, attack: 0.05 });
+    playWarmVoice(eng, { freq: 220, duration: 0.58, delay: 0.03, gain: 0.13, cutoff: 900, attack: 0.06 });
+    playWarmVoice(eng, { freq: 329.63, duration: 0.64, delay: 0.07, gain: 0.1, cutoff: 1200, attack: 0.08 });
   } else {
-    playSubImpact(ctx, out, 78, 34, 0.48, 0.38);
-    playFilteredGlide(ctx, out, { filterStart: 880, filterEnd: 150, duration: 0.48, gain: 0.44, q: 1.2 });
-    playTone(ctx, out, { freqStart: 246.94, freqEnd: 146.83, duration: 0.45, gain: 0.2, type: 'triangle', lowpassHz: 750 });
+    playMechanicalImpact(eng, { thumpHz: 62, clickHz: 1600, thumpGain: 0.28, clickGain: 0.1 });
+    playFoleyNoise(eng, { freqStart: 780, freqEnd: 140, duration: 0.46, gain: 0.3, q: 1.0, attack: 0.04 });
+    playWarmVoice(eng, { freq: 220, freqEnd: 146.83, duration: 0.52, gain: 0.15, cutoff: 640, attack: 0.04 });
   }
 }
 
-/** Big cinematic tour step between sequential 3D models */
+/** Cinematic loop tour step between models */
 export function playTourStep(): void {
   if (!soundEnabled) return;
-  const res = getAudioContext();
-  if (!res) return;
-  const { ctx, out } = res;
+  const eng = getAudioEngine();
+  if (!eng) return;
 
-  playSubImpact(ctx, out, 88, 40, 0.48, 0.4);
-  playFilteredGlide(ctx, out, { filterStart: 190, filterEnd: 780, duration: 0.56, gain: 0.42, q: 1.4 });
-  playTone(ctx, out, { freqStart: 220, freqEnd: 329.63, duration: 0.42, gain: 0.18, type: 'triangle', lowpassHz: 1100 });
-  playTone(ctx, out, { freqStart: 440, duration: 0.44, delay: 0.06, gain: 0.15, type: 'sine' });
-  playTone(ctx, out, { freqStart: 659.25, duration: 0.5, delay: 0.12, gain: 0.12, type: 'sine' });
+  playMechanicalImpact(eng, { thumpHz: 70, clickHz: 2100, thumpGain: 0.32, clickGain: 0.12 });
+  playFoleyNoise(eng, { freqStart: 200, freqEnd: 720, duration: 0.58, gain: 0.3, q: 1.2, attack: 0.08 });
+  playWarmVoice(eng, { freq: 196, freqEnd: 220, duration: 0.68, gain: 0.15, cutoff: 820, attack: 0.07 });
+  playWarmVoice(eng, { freq: 293.66, duration: 0.68, delay: 0.06, gain: 0.11, cutoff: 1050, attack: 0.08 });
 }
 
-/** Bold theater chord + whoosh when starting or stopping the cinematic tour */
+/** Theatrical swell when engaging or disengaging the Cinematic Tour */
 export function playTourToggle(active: boolean): void {
   if (!soundEnabled) return;
-  const res = getAudioContext();
-  if (!res) return;
-  const { ctx, out } = res;
+  const eng = getAudioEngine();
+  if (!eng) return;
 
   if (active) {
-    playSubImpact(ctx, out, 110, 36, 0.72, 0.52);
-    playFilteredGlide(ctx, out, { filterStart: 150, filterEnd: 1100, duration: 0.62, gain: 0.5, q: 1.25 });
-    playTone(ctx, out, { freqStart: 110, duration: 0.65, gain: 0.24, type: 'sawtooth', lowpassHz: 480 });
-    playTone(ctx, out, { freqStart: 220, duration: 0.58, delay: 0.04, gain: 0.2, type: 'triangle', lowpassHz: 950 });
-    playTone(ctx, out, { freqStart: 329.63, duration: 0.62, delay: 0.08, gain: 0.18, type: 'sine' });
-    playTone(ctx, out, { freqStart: 440, duration: 0.72, delay: 0.14, gain: 0.16, type: 'sine' });
+    playMechanicalImpact(eng, { thumpHz: 84, clickHz: 2600, thumpGain: 0.46, clickGain: 0.18 });
+    playFoleyNoise(eng, { freqStart: 140, freqEnd: 1050, duration: 0.66, gain: 0.38, q: 1.1, attack: 0.06 });
+    playWarmVoice(eng, { freq: 110, duration: 0.85, gain: 0.2, cutoff: 520, attack: 0.05 });
+    playWarmVoice(eng, { freq: 164.81, duration: 0.8, delay: 0.04, gain: 0.15, cutoff: 760, attack: 0.06 });
+    playWarmVoice(eng, { freq: 220, duration: 0.82, delay: 0.08, gain: 0.14, cutoff: 980, attack: 0.07 });
+    playWarmVoice(eng, { freq: 329.63, duration: 0.9, delay: 0.14, gain: 0.11, cutoff: 1300, attack: 0.09 });
   } else {
-    playSubImpact(ctx, out, 82, 34, 0.4, 0.34);
-    playFilteredGlide(ctx, out, { filterStart: 620, filterEnd: 140, duration: 0.36, gain: 0.34, q: 1.3 });
-    playTone(ctx, out, { freqStart: 392, freqEnd: 196, duration: 0.38, gain: 0.18, type: 'triangle', lowpassHz: 850 });
+    playMechanicalImpact(eng, { thumpHz: 58, clickHz: 1450, thumpGain: 0.26, clickGain: 0.1 });
+    playFoleyNoise(eng, { freqStart: 580, freqEnd: 140, duration: 0.36, gain: 0.24, q: 1.2 });
+    playWarmVoice(eng, { freq: 261.63, freqEnd: 164.81, duration: 0.44, gain: 0.13, cutoff: 640 });
   }
 }
 
-/** Big shutter + glide when switching camera presets (ISOMETRIC / TOP / ELEVATION / RESET) */
+/** Optical shutter & gimbal snap on camera preset change */
 export function playPresetChange(): void {
   if (!soundEnabled) return;
-  const res = getAudioContext();
-  if (!res) return;
-  const { ctx, out } = res;
+  const eng = getAudioEngine();
+  if (!eng) return;
 
-  playSubImpact(ctx, out, 90, 44, 0.32, 0.34);
-  playFilteredGlide(ctx, out, { filterStart: 260, filterEnd: 740, duration: 0.3, gain: 0.34, q: 1.6 });
-  playTone(ctx, out, { freqStart: 523.25, duration: 0.24, gain: 0.14, type: 'sine' });
+  playMechanicalImpact(eng, { thumpHz: 78, clickHz: 2300, thumpGain: 0.26, clickGain: 0.18 });
+  playFoleyNoise(eng, { freqStart: 280, freqEnd: 660, duration: 0.26, gain: 0.24, q: 1.5, attack: 0.02 });
 }
 
-/** Heavy mechanical hydraulic actuation when exploding / collapsing hardware layers */
+/** Precision aluminum latch + pneumatic slide for hardware Explode / Collapse */
 export function playExplodeToggle(exploded: boolean): void {
   if (!soundEnabled) return;
-  const res = getAudioContext();
-  if (!res) return;
-  const { ctx, out } = res;
+  const eng = getAudioEngine();
+  if (!eng) return;
 
   if (exploded) {
-    playSubImpact(ctx, out, 105, 40, 0.46, 0.46);
-    playFilteredGlide(ctx, out, { filterStart: 130, filterEnd: 680, duration: 0.42, gain: 0.45, q: 1.2 });
-    playTone(ctx, out, { freqStart: 130.81, freqEnd: 220, duration: 0.36, gain: 0.22, type: 'sawtooth', lowpassHz: 540 });
+    playMechanicalImpact(eng, { thumpHz: 92, clickHz: 3100, thumpGain: 0.44, clickGain: 0.22 });
+    playFoleyNoise(eng, { freqStart: 180, freqEnd: 1150, duration: 0.44, gain: 0.36, q: 1.15, attack: 0.03 });
+    playWarmVoice(eng, { freq: 130.81, freqEnd: 196, duration: 0.42, gain: 0.16, cutoff: 620, attack: 0.03 });
   } else {
-    playSubImpact(ctx, out, 92, 34, 0.42, 0.44);
-    playFilteredGlide(ctx, out, { filterStart: 640, filterEnd: 120, duration: 0.38, gain: 0.42, q: 1.2 });
-    playTone(ctx, out, { freqStart: 220, freqEnd: 110, duration: 0.34, gain: 0.22, type: 'sawtooth', lowpassHz: 480 });
+    playMechanicalImpact(eng, { thumpHz: 76, clickHz: 2200, thumpGain: 0.42, clickGain: 0.2 });
+    playFoleyNoise(eng, { freqStart: 950, freqEnd: 150, duration: 0.38, gain: 0.34, q: 1.15, attack: 0.02 });
+    playWarmVoice(eng, { freq: 196, freqEnd: 110, duration: 0.38, gain: 0.16, cutoff: 540, attack: 0.02 });
   }
 }
 
-/** Bold architectural transition cue when moving between slides 01..11 */
+/** Editorial page detent + warm slide swell between slides 01..11 */
 export function playSlideChange(): void {
   if (!soundEnabled) return;
-  const res = getAudioContext();
-  if (!res) return;
-  const { ctx, out } = res;
+  const eng = getAudioEngine();
+  if (!eng) return;
 
-  playSubImpact(ctx, out, 86, 38, 0.42, 0.38);
-  playFilteredGlide(ctx, out, { filterStart: 210, filterEnd: 820, duration: 0.38, gain: 0.38, q: 1.4 });
-  playTone(ctx, out, { freqStart: 293.66, duration: 0.28, gain: 0.16, type: 'triangle', lowpassHz: 950 });
-  playTone(ctx, out, { freqStart: 440, duration: 0.36, delay: 0.05, gain: 0.14, type: 'sine' });
+  playMechanicalImpact(eng, { thumpHz: 72, clickHz: 1900, thumpGain: 0.3, clickGain: 0.14 });
+  playFoleyNoise(eng, { filterType: 'highpass', freqStart: 1200, freqEnd: 2600, duration: 0.16, gain: 0.16, q: 0.9, attack: 0.015 });
+  playFoleyNoise(eng, { freqStart: 220, freqEnd: 740, duration: 0.36, gain: 0.26, q: 1.2, attack: 0.03 });
+  playWarmVoice(eng, { freq: 220, duration: 0.38, gain: 0.12, cutoff: 820, attack: 0.03 });
+  playWarmVoice(eng, { freq: 329.63, duration: 0.44, delay: 0.04, gain: 0.1, cutoff: 1050, attack: 0.04 });
 }
 
-/** Archival broadsheet drop + suspense swell (only fires if AudioContext is unlocked) */
+/** Realistic broadsheet newspaper snap + wooden desk settle + warm editorial underscore */
 export function playArchivalNewspaperCue(scenarioIdx: number): void {
   if (!soundEnabled) return;
-  const res = getAudioContext();
-  if (!res || res.ctx.state !== 'running') return;
-  const { ctx, out } = res;
-  const baseFreq = [146.83, 164.81, 174.61][(scenarioIdx - 1) % 3] || 146.83;
+  const eng = getAudioEngine();
+  if (!eng || eng.ctx.state !== 'running') return;
 
-  playSubImpact(ctx, out, 78, 36, 0.55, 0.38);
-  playFilteredGlide(ctx, out, { filterStart: 180, filterEnd: 460, duration: 0.52, gain: 0.32, q: 1.5 });
-  playTone(ctx, out, { freqStart: baseFreq, duration: 0.85, gain: 0.18, type: 'triangle', lowpassHz: 620 });
+  const pitch = [130.81, 146.83, 164.81][(scenarioIdx - 1) % 3] || 130.81;
+
+  // Crisp broadsheet paper snap + settle
+  playFoleyNoise(eng, { filterType: 'highpass', freqStart: 1600, freqEnd: 950, duration: 0.26, gain: 0.26, q: 0.9, attack: 0.012 });
+  playFoleyNoise(eng, { freqStart: 320, freqEnd: 180, duration: 0.42, delay: 0.04, gain: 0.28, q: 1.1, attack: 0.03 });
+  playMechanicalImpact(eng, { thumpHz: 68, clickHz: 1500, delay: 0.06, thumpGain: 0.34, clickGain: 0.12 });
+  // Deep warm editorial chord
+  playWarmVoice(eng, { freq: pitch, duration: 1.35, gain: 0.16, cutoff: 540, attack: 0.14 });
+  playWarmVoice(eng, { freq: pitch * 1.5, duration: 1.25, delay: 0.08, gain: 0.11, cutoff: 760, attack: 0.16 });
 }
 
-/** Rapid cascading paper-print toss cue for the 1.5s photo-dump phase */
+/** Stereo-panned 10-print photo-dump cascade matching physical photographs thrown onto the desk */
 export function playArchivalDumpCue(): void {
   if (!soundEnabled) return;
-  const res = getAudioContext();
-  if (!res || res.ctx.state !== 'running') return;
-  const { ctx, out } = res;
+  const eng = getAudioEngine();
+  if (!eng || eng.ctx.state !== 'running') return;
 
-  playFilteredGlide(ctx, out, { filterStart: 320, filterEnd: 1150, duration: 0.9, gain: 0.34, q: 1.3 });
-  for (let i = 0; i < 4; i++) {
-    playTone(ctx, out, {
-      freqStart: 180 + i * 35,
-      freqEnd: 95,
-      duration: 0.16,
-      delay: i * 0.22,
-      gain: 0.2,
-      type: 'triangle',
-      lowpassHz: 420,
+  // Staggered timing matching photoLayouts.ts 0..0.9s dump delays with alternating L/R stereo pan
+  const hits = [
+    { t: 0.04, pan: -0.65 },
+    { t: 0.14, pan: 0.65 },
+    { t: 0.24, pan: -0.15 },
+    { t: 0.34, pan: 0.72 },
+    { t: 0.45, pan: -0.72 },
+    { t: 0.56, pan: 0.28 },
+    { t: 0.67, pan: -0.42 },
+    { t: 0.79, pan: 0.45 },
+    { t: 0.91, pan: -0.3 },
+    { t: 1.04, pan: 0.05 },
+  ];
+
+  hits.forEach(({ t, pan }, idx) => {
+    // Air flutter before print lands
+    playFoleyNoise(eng, {
+      filterType: 'bandpass',
+      freqStart: 620 + idx * 35,
+      freqEnd: 240,
+      duration: 0.18,
+      delay: t,
+      gain: 0.22,
+      q: 1.3,
+      attack: 0.015,
+      pan,
+      wetSend: 0.35,
     });
-  }
+    // Cardstock slap onto broadsheet
+    playMechanicalImpact(eng, {
+      thumpHz: 78 + (idx % 4) * 8,
+      clickHz: 1850 + (idx % 3) * 280,
+      delay: t + 0.07,
+      thumpGain: 0.26,
+      clickGain: 0.14,
+      pan,
+    });
+  });
 }
 
-/** Grand final reveal cue at 10.5s transitioning into the HERO homepage */
+/** Grand acoustic swell & crisp resolution chime into the HERO workspace */
 export function playHeroRevealCue(): void {
   if (!soundEnabled) return;
-  const res = getAudioContext();
-  if (!res || res.ctx.state !== 'running') return;
-  const { ctx, out } = res;
+  const eng = getAudioEngine();
+  if (!eng || eng.ctx.state !== 'running') return;
 
-  playSubImpact(ctx, out, 110, 34, 0.78, 0.52);
-  playFilteredGlide(ctx, out, { filterStart: 160, filterEnd: 1200, duration: 0.68, gain: 0.48, q: 1.2 });
-  playTone(ctx, out, { freqStart: 110, duration: 0.75, gain: 0.22, type: 'sawtooth', lowpassHz: 480 });
-  playTone(ctx, out, { freqStart: 220, duration: 0.65, delay: 0.05, gain: 0.2, type: 'triangle', lowpassHz: 950 });
-  playTone(ctx, out, { freqStart: 329.63, duration: 0.72, delay: 0.1, gain: 0.18, type: 'sine' });
-  playTone(ctx, out, { freqStart: 440, duration: 0.85, delay: 0.16, gain: 0.16, type: 'sine' });
+  playMechanicalImpact(eng, { thumpHz: 86, clickHz: 2400, thumpGain: 0.46, clickGain: 0.16 });
+  playFoleyNoise(eng, { freqStart: 180, freqEnd: 1200, duration: 0.72, gain: 0.36, q: 1.0, attack: 0.05 });
+  playWarmVoice(eng, { freq: 110, duration: 1.15, gain: 0.22, cutoff: 580, attack: 0.06 });
+  playWarmVoice(eng, { freq: 164.81, duration: 1.05, delay: 0.04, gain: 0.16, cutoff: 820, attack: 0.07 });
+  playWarmVoice(eng, { freq: 220, duration: 1.1, delay: 0.08, gain: 0.14, cutoff: 1100, attack: 0.08 });
+  playWarmVoice(eng, { freq: 329.63, duration: 1.15, delay: 0.14, gain: 0.12, cutoff: 1450, attack: 0.1 });
 }
