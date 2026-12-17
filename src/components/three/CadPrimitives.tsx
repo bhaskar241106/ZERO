@@ -387,17 +387,55 @@ export function ExplodableGroup({
   return <group ref={ref}>{children}</group>;
 }
 
+function QubitMesh({
+  radius,
+  coreColor,
+  ringColor,
+}: {
+  radius: number;
+  coreColor: string;
+  ringColor: string;
+}) {
+  return (
+    <group>
+      {/* Sharp Faceted Bloch-Sphere Octahedron Core (non-neon physical finish) */}
+      <mesh>
+        <octahedronGeometry args={[radius * 1.12, 0]} />
+        <meshStandardMaterial color={coreColor} metalness={0.42} roughness={0.18} flatShading />
+      </mesh>
+      {/* Quantum State Vector Axis + Tip Cone */}
+      <mesh>
+        <cylinderGeometry args={[radius * 0.085, radius * 0.085, radius * 3.1, 6]} />
+        <meshStandardMaterial color="#D4A037" metalness={0.92} roughness={0.18} />
+      </mesh>
+      <mesh position={[0, radius * 1.72, 0]}>
+        <coneGeometry args={[radius * 0.24, radius * 0.46, 6]} />
+        <meshStandardMaterial color="#D4A037" metalness={0.92} roughness={0.18} />
+      </mesh>
+      {/* Precision Machined Equatorial & Polar Gimbal Rings */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[radius * 1.68, radius * 0.13, 6, 20]} />
+        <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.18} />
+      </mesh>
+      <mesh rotation={[Math.PI / 3, Math.PI / 5, 0]}>
+        <torusGeometry args={[radius * 1.38, radius * 0.11, 6, 20]} />
+        <meshStandardMaterial color={ringColor} metalness={0.82} roughness={0.22} />
+      </mesh>
+    </group>
+  );
+}
+
 export function ConduitCurve({
   start,
   end,
   lift = 0.55,
-  color = '#38BDF8',
-  pulseColor = '#FFFFFF',
+  color = '#0284C7',
+  pulseColor = '#F8FAFC',
   reverseColor,
   speed = 0.48,
   packetCount = 3,
   bidirectional = false,
-  packetRadius = 0.052,
+  packetRadius = 0.056,
 }: {
   start: [number, number, number];
   end: [number, number, number];
@@ -413,6 +451,9 @@ export function ConduitCurve({
   const forwardRefs = React.useRef<Array<THREE.Group | null>>([]);
   const reverseRefs = React.useRef<Array<THREE.Group | null>>([]);
   const tmpVec = React.useMemo(() => new THREE.Vector3(), []);
+  const tmpTan = React.useMemo(() => new THREE.Vector3(), []);
+  const upAxis = React.useMemo(() => new THREE.Vector3(0, 1, 0), []);
+  const spinQuat = React.useMemo(() => new THREE.Quaternion(), []);
 
   const curve = React.useMemo(() => {
     const mid: [number, number, number] = [
@@ -427,7 +468,7 @@ export function ConduitCurve({
     );
   }, [start, end, lift]);
 
-  const pts = React.useMemo(() => curve.getPoints(32).map((p) => [p.x, p.y, p.z] as [number, number, number]), [curve]);
+  const pts = React.useMemo(() => curve.getPoints(36).map((p) => [p.x, p.y, p.z] as [number, number, number]), [curve]);
 
   useFrame(({ clock }) => {
     const elapsed = clock.getElapsedTime();
@@ -435,35 +476,44 @@ export function ConduitCurve({
       const grp = forwardRefs.current[i];
       if (grp) {
         const t = (elapsed * speed + i / packetCount) % 1;
-        curve.getPoint(t, tmpVec);
+        curve.getPointAt(t, tmpVec);
+        curve.getTangentAt(t, tmpTan);
         grp.position.copy(tmpVec);
+        grp.quaternion.setFromUnitVectors(upAxis, tmpTan);
+        spinQuat.setFromAxisAngle(upAxis, elapsed * 2.8 + i * 1.4);
+        grp.quaternion.multiply(spinQuat);
       }
       if (bidirectional) {
         const rev = reverseRefs.current[i];
         if (rev) {
           const tRev = 1 - ((elapsed * speed * 0.85 + (i + 0.5) / packetCount) % 1);
-          curve.getPoint(tRev, tmpVec);
+          curve.getPointAt(tRev, tmpVec);
+          curve.getTangentAt(tRev, tmpTan).negate();
           rev.position.copy(tmpVec);
+          rev.quaternion.setFromUnitVectors(upAxis, tmpTan);
+          spinQuat.setFromAxisAngle(upAxis, -elapsed * 2.8 + i * 1.4);
+          rev.quaternion.multiply(spinQuat);
         }
       }
     }
   });
 
-  const revCol = reverseColor || color;
+  const revCol = reverseColor || '#D97706';
 
   return (
     <group>
-      <Line points={pts} color={color} lineWidth={1.85} transparent opacity={0.82} />
-      {/* Terminal Anchor Nodes */}
+      {/* Crisp Solid CAD Trajectory Line (no haze) */}
+      <Line points={pts} color={color} lineWidth={1.35} />
+      {/* Sharp Hexagonal Machined Terminal Sockets */}
       <mesh position={start}>
-        <sphereGeometry args={[packetRadius * 0.95, 10, 10]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} />
+        <octahedronGeometry args={[packetRadius * 0.9, 0]} />
+        <meshStandardMaterial color={color} metalness={0.78} roughness={0.22} flatShading />
       </mesh>
       <mesh position={end}>
-        <sphereGeometry args={[packetRadius * 0.95, 10, 10]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} />
+        <octahedronGeometry args={[packetRadius * 0.9, 0]} />
+        <meshStandardMaterial color={color} metalness={0.78} roughness={0.22} flatShading />
       </mesh>
-      {/* Forward Packet Stream */}
+      {/* Forward Qubit Stream */}
       {Array.from({ length: packetCount }, (_, i) => (
         <group
           key={`fwd-${i}`}
@@ -471,17 +521,10 @@ export function ConduitCurve({
             forwardRefs.current[i] = el;
           }}
         >
-          <mesh>
-            <sphereGeometry args={[packetRadius, 12, 12]} />
-            <meshBasicMaterial color={pulseColor} />
-          </mesh>
-          <mesh>
-            <sphereGeometry args={[packetRadius * 1.85, 12, 12]} />
-            <meshBasicMaterial color={color} transparent opacity={0.34} />
-          </mesh>
+          <QubitMesh radius={packetRadius} coreColor={pulseColor} ringColor={color} />
         </group>
       ))}
-      {/* Optional Reverse Packet Stream */}
+      {/* Optional Reverse Qubit Stream */}
       {bidirectional &&
         Array.from({ length: packetCount }, (_, i) => (
           <group
@@ -490,14 +533,7 @@ export function ConduitCurve({
               reverseRefs.current[i] = el;
             }}
           >
-            <mesh>
-              <sphereGeometry args={[packetRadius * 0.88, 12, 12]} />
-              <meshBasicMaterial color="#FDE68A" />
-            </mesh>
-            <mesh>
-              <sphereGeometry args={[packetRadius * 1.7, 12, 12]} />
-              <meshBasicMaterial color={revCol} transparent opacity={0.3} />
-            </mesh>
+            <QubitMesh radius={packetRadius * 0.92} coreColor="#F59E0B" ringColor={revCol} />
           </group>
         ))}
     </group>

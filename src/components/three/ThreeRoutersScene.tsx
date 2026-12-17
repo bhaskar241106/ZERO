@@ -682,57 +682,61 @@ export function ThreeRoutersScene({
           <DLinkRouter position={[0, 0, 0]} exploded={exploded} onSelect={setSelectedId} />
           <NetgearRouter position={[3.7, 0, 0]} exploded={exploded} onSelect={setSelectedId} />
 
-          {/* Live Packet Transfer & Dual-Path Failover Mesh Between the 3 Routers */}
+          {/* Live Qubit Transfer & Dual-Path Failover Mesh Between the 3 Routers */}
           <group>
             {/* Primary WAN/LAN Wired Backhaul: TP-Link -> D-Link -> NETGEAR */}
             <ConduitCurve
               start={[-3.15, 0.28, -0.68]}
               end={[-0.65, 0.28, -0.68]}
               lift={0.55}
-              color="#38BDF8"
-              reverseColor="#F59E0B"
-              speed={0.55}
+              color="#0284C7"
+              reverseColor="#B45309"
+              speed={0.48}
               packetCount={3}
               bidirectional
+              packetRadius={0.058}
             />
             <ConduitCurve
               start={[0.65, 0.28, -0.68]}
               end={[3.05, 0.28, -0.68]}
               lift={0.55}
-              color="#10B981"
-              reverseColor="#38BDF8"
-              speed={0.58}
+              color="#059669"
+              reverseColor="#0284C7"
+              speed={0.5}
               packetCount={3}
               bidirectional
+              packetRadius={0.058}
             />
-            {/* High-Gain RF Antenna Telemetry Hop */}
+            {/* High-Gain RF Antenna Qubit Telemetry Hop */}
             <ConduitCurve
               start={[-3.7, 0.92, -0.78]}
               end={[0, 1.02, -0.76]}
               lift={0.62}
-              color="#38BDF8"
-              speed={0.46}
+              color="#0284C7"
+              speed={0.42}
               packetCount={2}
+              packetRadius={0.055}
             />
             <ConduitCurve
               start={[0, 1.02, -0.76]}
               end={[3.7, 1.18, -0.82]}
               lift={0.62}
-              color="#10B981"
-              speed={0.48}
+              color="#059669"
+              speed={0.44}
               packetCount={2}
+              packetRadius={0.055}
             />
             {/* Cross-Gateway Failover Bypass Arc: TP-Link <-> NETGEAR */}
             <ConduitCurve
               start={[-3.7, 0.36, 0.55]}
               end={[3.7, 0.36, 0.55]}
               lift={1.15}
-              color="#F59E0B"
-              reverseColor="#EF4444"
-              speed={0.34}
+              color="#B45309"
+              reverseColor="#B91C1C"
+              speed={0.32}
               packetCount={4}
               bidirectional
-              packetRadius={0.058}
+              packetRadius={0.064}
             />
           </group>
 

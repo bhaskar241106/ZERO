@@ -303,7 +303,7 @@ function AppShell({
                   className="border-t border-b py-2 font-mono text-[10px] font-bold tracking-wider"
                   style={{ borderColor: tokens.border, color: tokens.accentAmber }}
                 >
-                  LIVE PACKET MESH · EXPLODE TO INSPECT PCBS
+                  LIVE QUBIT MESH · EXPLODE TO INSPECT PCBS
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   {[
