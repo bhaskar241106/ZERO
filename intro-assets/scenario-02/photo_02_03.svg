@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <rect width="640" height="480" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="608" height="448" fill="none" stroke="#5E6265" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="568" height="372" fill="#CFD3D6"/>
+      <rect x="36" y="260" width="568" height="148" fill="#5E6265"/>
+      <circle cx="410" cy="185" r="42" fill="#212324" opacity="0.22"/>
+      <line x1="36" y1="260" x2="604" y2="260" stroke="#212324" stroke-width="3"/>
+  <text x="38" y="442" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#212324">TRAMWAY RAIN REFLECTION</text>
+  <text x="602" y="442" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#5E6265">SERIES B · 03</text>
+</svg>

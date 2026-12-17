@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 540" width="540" height="540">
+  <rect width="540" height="540" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="508" height="508" fill="none" stroke="#8C6E48" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="468" height="432" fill="#E3D5BF"/>
+      <circle cx="270" cy="252" r="130" fill="#8C6E48"/>
+      <circle cx="270" cy="252" r="92" fill="#E3D5BF" stroke="#34281D" stroke-width="6"/>
+      <circle cx="270" cy="252" r="16" fill="#34281D"/>
+      <line x1="270" y1="252" x2="334" y2="202" stroke="#34281D" stroke-width="5"/>
+  <text x="38" y="502" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#34281D">BRASS RELAY SOUNDER</text>
+  <text x="502" y="502" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#8C6E48">PLATE IV · TELEGRAPHY</text>
+</svg>

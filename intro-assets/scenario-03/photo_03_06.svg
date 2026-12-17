@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" width="680" height="460">
+  <rect width="680" height="460" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="648" height="428" fill="none" stroke="#786A5C" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="608" height="352" fill="#DDD2C4"/>
+      <rect x="56" y="355" width="568" height="28" fill="#2C2722"/><rect x="84" y="321" width="512" height="28" fill="#786A5C"/><rect x="112" y="287" width="456" height="28" fill="#2C2722"/><rect x="140" y="253" width="400" height="28" fill="#786A5C"/><rect x="168" y="219" width="344" height="28" fill="#2C2722"/><rect x="196" y="185" width="288" height="28" fill="#786A5C"/>
+  <text x="38" y="422" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#2C2722">RIVERFRONT GHAT PAVILION</text>
+  <text x="642" y="422" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#786A5C">FOLIO C · 06</text>
+</svg>

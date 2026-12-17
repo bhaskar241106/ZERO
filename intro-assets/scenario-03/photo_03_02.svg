@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 450" width="720" height="450">
+  <rect width="720" height="450" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="688" height="418" fill="none" stroke="#666B70" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="648" height="342" fill="#D5D9DC"/>
+      <rect x="220" y="120" width="22" height="258" fill="#242628"/>
+      <rect x="478" y="120" width="22" height="258" fill="#242628"/>
+      <rect x="200" y="150" width="320" height="24" fill="#666B70"/>
+      <line x1="220" y1="220" x2="500" y2="150" stroke="#242628" stroke-width="4"/>
+  <text x="38" y="412" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#242628">HOOGHLY CANTILEVER SPAN</text>
+  <text x="682" y="412" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#666B70">FOLIO C · 02</text>
+</svg>

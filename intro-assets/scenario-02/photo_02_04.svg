@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" width="560" height="560">
+  <rect width="560" height="560" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="528" height="528" fill="none" stroke="#896948" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="488" height="452" fill="#E2D3BE"/>
+      <circle cx="280" cy="262" r="130" fill="#896948"/>
+      <circle cx="280" cy="262" r="92" fill="#E2D3BE" stroke="#35281C" stroke-width="6"/>
+      <circle cx="280" cy="262" r="16" fill="#35281C"/>
+      <line x1="280" y1="262" x2="344" y2="212" stroke="#35281C" stroke-width="5"/>
+  <text x="38" y="522" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#35281C">COPPER SWITCHBOARD BANK</text>
+  <text x="522" y="522" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#896948">SERIES B · 04</text>
+</svg>

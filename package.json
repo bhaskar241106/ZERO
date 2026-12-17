@@ -17,6 +17,7 @@
   "dependencies": {
     "@react-three/drei": "^9.120.4",
     "@react-three/fiber": "^8.17.10",
+    "gsap": "^3.15.1",
     "lucide-react": "^0.469.0",
     "playwright-core": "^1.66.0",
     "pptxgenjs": "^4.0.1",

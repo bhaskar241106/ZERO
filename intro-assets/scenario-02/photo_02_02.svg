@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 470" width="700" height="470">
+  <rect width="700" height="470" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="668" height="438" fill="none" stroke="#756657" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="628" height="362" fill="#DCD2C5"/>
+      <path d="M200 398 L200 215 Q350 65 500 215 L500 398 Z" fill="#756657"/>
+      <path d="M262 398 L262 245 Q350 140 438 245 L438 398 Z" fill="#2D2722"/>
+  <text x="38" y="432" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#2D2722">VICTORIA TERMINUS VAULT</text>
+  <text x="662" y="432" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#756657">SERIES B · 02</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 650" width="480" height="650">
+  <rect width="480" height="650" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="448" height="618" fill="none" stroke="#686159" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="408" height="542" fill="#D6CEC3"/>
+      <polygon points="184,578 222,110 258,110 296,578" fill="#242220"/>
+      <line x1="150" y1="180" x2="330" y2="180" stroke="#686159" stroke-width="6"/>
+      <line x1="175" y1="240" x2="305" y2="240" stroke="#686159" stroke-width="5"/>
+  <text x="38" y="612" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#242220">GOTHIC CLOCKTOWER</text>
+  <text x="442" y="612" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#686159">SERIES B · 06</text>
+</svg>

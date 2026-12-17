@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Activity, AlertTriangle, ChevronLeft, ChevronRight, Grid, Maximize2, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { ThemeProvider, useTheme, type ThemeMode } from './theme';
+import { HeroPreloader } from './components/intro/HeroPreloader';
 import {
   initAudioUnlock,
   isSoundEnabled,
@@ -517,11 +518,16 @@ export default function App() {
   const initialSlide = Math.max(1, Math.min(11, Number(params.get('slide')) || 1));
   const initialExplode = params.get('explode') === '1';
   const captureMode = params.get('capture') === '1';
+  const skipIntro = captureMode || params.get('intro') === '0';
   const initialTheme: ThemeMode = params.get('theme') === 'light' ? 'light' : 'dark';
+  const [introDone, setIntroDone] = React.useState(skipIntro);
 
   return (
     <ThemeProvider initialTheme={initialTheme}>
       <AppShell initialSlide={initialSlide} initialExplode={initialExplode} captureMode={captureMode} />
+      {!introDone && (
+        <HeroPreloader bypass={skipIntro} onComplete={() => setIntroDone(true)} />
+      )}
     </ThemeProvider>
   );
 }

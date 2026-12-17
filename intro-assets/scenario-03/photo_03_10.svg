@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 460" width="700" height="460">
+  <rect width="700" height="460" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="668" height="428" fill="none" stroke="#6E6153" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="628" height="352" fill="#DBD0C0"/>
+      <rect x="36" y="250" width="628" height="138" fill="#6E6153"/>
+      <circle cx="440" cy="175" r="42" fill="#25221E" opacity="0.22"/>
+      <line x1="36" y1="250" x2="664" y2="250" stroke="#25221E" stroke-width="3"/>
+  <text x="38" y="422" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#25221E">TWILIGHT DOME HORIZON</text>
+  <text x="662" y="422" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#6E6153">FOLIO C · 10</text>
+</svg>

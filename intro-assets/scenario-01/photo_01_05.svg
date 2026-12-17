@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 480" width="660" height="480">
+  <rect width="660" height="480" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="628" height="448" fill="none" stroke="#7A6B5A" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="588" height="372" fill="#DED2BE"/>
+      <rect x="56" y="375" width="548" height="28" fill="#2D2721"/><rect x="84" y="341" width="492" height="28" fill="#7A6B5A"/><rect x="112" y="307" width="436" height="28" fill="#2D2721"/><rect x="140" y="273" width="380" height="28" fill="#7A6B5A"/><rect x="168" y="239" width="324" height="28" fill="#2D2721"/><rect x="196" y="205" width="268" height="28" fill="#7A6B5A"/>
+  <text x="38" y="442" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#2D2721">STEPPED TEMPLE GHAT</text>
+  <text x="622" y="442" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#7A6B5A">PLATE V · MYLAPORE</text>
+</svg>

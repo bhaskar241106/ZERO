@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 450" width="680" height="450">
+  <rect width="680" height="450" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="648" height="418" fill="none" stroke="#7A6B5C" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="608" height="342" fill="#DDD1BF"/>
+      <rect x="36" y="245" width="608" height="133" fill="#7A6B5C"/>
+      <circle cx="430" cy="170" r="42" fill="#2E2822" opacity="0.22"/>
+      <line x1="36" y1="245" x2="644" y2="245" stroke="#2E2822" stroke-width="3"/>
+  <text x="38" y="412" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#2E2822">FISHING CATAMARAN SHORE</text>
+  <text x="642" y="412" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#7A6B5C">PLATE X · DAWN</text>
+</svg>

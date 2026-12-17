@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 480" width="660" height="480">
+  <rect width="660" height="480" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="628" height="448" fill="none" stroke="#7B7064" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="588" height="372" fill="#E2DBD0"/>
+      <path d="M180 408 L180 220 Q330 70 480 220 L480 408 Z" fill="#7B7064"/>
+      <path d="M242 408 L242 250 Q330 145 418 250 L418 408 Z" fill="#2E2924"/>
+  <text x="38" y="442" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#2E2924">MARBLE DOME ROTUNDA</text>
+  <text x="622" y="442" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#7B7064">FOLIO C · 01</text>
+</svg>

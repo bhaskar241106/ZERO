@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 450" width="720" height="450">
+  <rect width="720" height="450" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="688" height="418" fill="none" stroke="#6E685F" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="648" height="342" fill="#D8D1C7"/>
+      <rect x="56" y="345" width="608" height="28" fill="#282623"/><rect x="84" y="311" width="552" height="28" fill="#6E685F"/><rect x="112" y="277" width="496" height="28" fill="#282623"/><rect x="140" y="243" width="440" height="28" fill="#6E685F"/><rect x="168" y="209" width="384" height="28" fill="#282623"/><rect x="196" y="175" width="328" height="28" fill="#6E685F"/>
+  <text x="38" y="412" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#282623">APOLLO BUNDER JETTY</text>
+  <text x="682" y="412" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#6E685F">SERIES B · 05</text>
+</svg>

@@ -278,3 +278,52 @@ export function playSlideChange(): void {
   playTone(ctx, out, { freqStart: 293.66, duration: 0.28, gain: 0.16, type: 'triangle', lowpassHz: 950 });
   playTone(ctx, out, { freqStart: 440, duration: 0.36, delay: 0.05, gain: 0.14, type: 'sine' });
 }
+
+/** Archival broadsheet drop + suspense swell (only fires if AudioContext is unlocked) */
+export function playArchivalNewspaperCue(scenarioIdx: number): void {
+  if (!soundEnabled) return;
+  const res = getAudioContext();
+  if (!res || res.ctx.state !== 'running') return;
+  const { ctx, out } = res;
+  const baseFreq = [146.83, 164.81, 174.61][(scenarioIdx - 1) % 3] || 146.83;
+
+  playSubImpact(ctx, out, 78, 36, 0.55, 0.38);
+  playFilteredGlide(ctx, out, { filterStart: 180, filterEnd: 460, duration: 0.52, gain: 0.32, q: 1.5 });
+  playTone(ctx, out, { freqStart: baseFreq, duration: 0.85, gain: 0.18, type: 'triangle', lowpassHz: 620 });
+}
+
+/** Rapid cascading paper-print toss cue for the 1.5s photo-dump phase */
+export function playArchivalDumpCue(): void {
+  if (!soundEnabled) return;
+  const res = getAudioContext();
+  if (!res || res.ctx.state !== 'running') return;
+  const { ctx, out } = res;
+
+  playFilteredGlide(ctx, out, { filterStart: 320, filterEnd: 1150, duration: 0.9, gain: 0.34, q: 1.3 });
+  for (let i = 0; i < 4; i++) {
+    playTone(ctx, out, {
+      freqStart: 180 + i * 35,
+      freqEnd: 95,
+      duration: 0.16,
+      delay: i * 0.22,
+      gain: 0.2,
+      type: 'triangle',
+      lowpassHz: 420,
+    });
+  }
+}
+
+/** Grand final reveal cue at 10.5s transitioning into the HERO homepage */
+export function playHeroRevealCue(): void {
+  if (!soundEnabled) return;
+  const res = getAudioContext();
+  if (!res || res.ctx.state !== 'running') return;
+  const { ctx, out } = res;
+
+  playSubImpact(ctx, out, 110, 34, 0.78, 0.52);
+  playFilteredGlide(ctx, out, { filterStart: 160, filterEnd: 1200, duration: 0.68, gain: 0.48, q: 1.2 });
+  playTone(ctx, out, { freqStart: 110, duration: 0.75, gain: 0.22, type: 'sawtooth', lowpassHz: 480 });
+  playTone(ctx, out, { freqStart: 220, duration: 0.65, delay: 0.05, gain: 0.2, type: 'triangle', lowpassHz: 950 });
+  playTone(ctx, out, { freqStart: 329.63, duration: 0.72, delay: 0.1, gain: 0.18, type: 'sine' });
+  playTone(ctx, out, { freqStart: 440, duration: 0.85, delay: 0.16, gain: 0.16, type: 'sine' });
+}

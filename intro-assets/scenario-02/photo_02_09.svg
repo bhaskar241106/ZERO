@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 620" width="500" height="620">
+  <rect width="500" height="620" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="468" height="588" fill="none" stroke="#6B6258" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="428" height="512" fill="#D7CFC3"/>
+      <rect x="110" y="120" width="22" height="428" fill="#25221F"/>
+      <rect x="368" y="120" width="22" height="428" fill="#25221F"/>
+      <rect x="90" y="150" width="320" height="24" fill="#6B6258"/>
+      <line x1="110" y1="220" x2="390" y2="150" stroke="#25221F" stroke-width="4"/>
+  <text x="38" y="582" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#25221F">SIGNAL SEMAPHORE</text>
+  <text x="462" y="582" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#6B6258">SERIES B · 09</text>
+</svg>

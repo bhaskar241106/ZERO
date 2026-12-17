@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" width="680" height="460">
+  <rect width="680" height="460" fill="#F3ECE0"/>
+  <rect x="16" y="16" width="648" height="428" fill="none" stroke="#6A7075" stroke-width="1.2" opacity="0.45"/>
+  <rect x="36" y="36" width="608" height="352" fill="#D6DADC"/>
+      <rect x="36" y="250" width="608" height="138" fill="#6A7075"/>
+      <circle cx="430" cy="175" r="42" fill="#26282A" opacity="0.22"/>
+      <line x1="36" y1="250" x2="644" y2="250" stroke="#26282A" stroke-width="3"/>
+  <text x="38" y="422" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="1.2" fill="#26282A">MARINE DRIVE PROMENADE</text>
+  <text x="642" y="422" text-anchor="end" font-family="'Courier New', monospace" font-size="13" fill="#6A7075">SERIES B · 07</text>
+</svg>
