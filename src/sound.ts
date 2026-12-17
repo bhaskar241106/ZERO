@@ -497,3 +497,41 @@ export function playHeroRevealCue(): void {
   playWarmVoice(eng, { freq: 220, duration: 1.1, delay: 0.08, gain: 0.14, cutoff: 1100, attack: 0.08 });
   playWarmVoice(eng, { freq: 329.63, duration: 1.15, delay: 0.14, gain: 0.12, cutoff: 1450, attack: 0.1 });
 }
+
+/** Paper-gather swoosh + hollow wire-mesh dustbin catch + newsprint crinkle */
+export function playDustbinThrowCue(): void {
+  if (!soundEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng || eng.ctx.state !== 'running') return;
+
+  // Rapid paper sweep off the desk
+  playFoleyNoise(eng, {
+    filterType: 'bandpass',
+    freqStart: 950,
+    freqEnd: 220,
+    duration: 0.28,
+    gain: 0.34,
+    q: 1.15,
+    attack: 0.02,
+    wetSend: 0.35,
+  });
+  // Newsprint crinkle + wire basket rattle at impact
+  playFoleyNoise(eng, {
+    filterType: 'highpass',
+    freqStart: 1850,
+    freqEnd: 1100,
+    duration: 0.2,
+    delay: 0.18,
+    gain: 0.24,
+    q: 1.4,
+    attack: 0.01,
+    wetSend: 0.45,
+  });
+  playMechanicalImpact(eng, {
+    thumpHz: 96,
+    clickHz: 2700,
+    delay: 0.18,
+    thumpGain: 0.36,
+    clickGain: 0.2,
+  });
+}

@@ -74,16 +74,20 @@ export const ScenarioController: React.FC<ScenarioControllerProps> = ({
 export function buildScenarioTimeline({
   scenarioId,
   refs,
+  dustbinEl,
   clearAfter,
   onNewspaperStart,
   onPhotoDumpStart,
+  onDustbinThrow,
   onComplete,
 }: {
   scenarioId: ScenarioId;
   refs: ScenarioDomRefs;
+  dustbinEl?: HTMLDivElement | null;
   clearAfter: boolean;
   onNewspaperStart?: () => void;
   onPhotoDumpStart?: () => void;
+  onDustbinThrow?: () => void;
   onComplete?: () => void;
 }): gsap.core.Timeline {
   const tl = gsap.timeline({
@@ -108,7 +112,7 @@ export function buildScenarioTimeline({
   if (newspaper) {
     tl.fromTo(
       newspaper,
-      { autoAlpha: 0, scale: 0.92, y: 18 },
+      { autoAlpha: 0, scale: 0.92, y: 18, x: 0, rotation: 0 },
       { autoAlpha: 1, scale: 0.98, y: 0, duration: 0.55, ease: 'power3.out' },
       0
     );
@@ -119,7 +123,7 @@ export function buildScenarioTimeline({
     );
   }
 
-  // 2.00s – 3.50s: Multidirectional Staggered Photo Dump
+  // 2.00s – 3.08s: Multidirectional Staggered Photo Dump
   if (onPhotoDumpStart) {
     tl.call(onPhotoDumpStart, undefined, 2.0);
   }
@@ -151,6 +155,71 @@ export function buildScenarioTimeline({
       2.0 + slot.delay
     );
   });
+
+  // 3.12s – 3.50s: Sweep & throw everything (newspaper + all photos) into the dustbin below
+  const throwStart = 3.12;
+  if (onDustbinThrow) {
+    tl.call(onDustbinThrow, undefined, throwStart);
+  }
+
+  photos.forEach((photoEl, idx) => {
+    if (!photoEl) return;
+    const spin = idx % 2 === 0 ? -38 : 38;
+    tl.to(
+      photoEl,
+      {
+        x: 0,
+        y: '44vh',
+        scale: 0.12,
+        rotation: spin,
+        filter: 'blur(3.5px)',
+        autoAlpha: 0,
+        duration: 0.34,
+        ease: 'power2.in',
+      },
+      throwStart + idx * 0.008
+    );
+  });
+
+  if (newspaper) {
+    tl.to(
+      newspaper,
+      {
+        x: 0,
+        y: '44vh',
+        scale: 0.11,
+        rotation: scenarioId % 2 === 0 ? 18 : -18,
+        filter: 'blur(3.5px)',
+        autoAlpha: 0,
+        duration: 0.35,
+        ease: 'power2.in',
+      },
+      throwStart + 0.03
+    );
+  }
+
+  // Subtle recoil catch on the blurred dustbin under the paper
+  if (dustbinEl) {
+    tl.to(
+      dustbinEl,
+      {
+        scaleX: 1.08,
+        scaleY: 0.92,
+        duration: 0.12,
+        ease: 'power2.out',
+      },
+      throwStart + 0.22
+    ).to(
+      dustbinEl,
+      {
+        scaleX: 1,
+        scaleY: 1,
+        duration: 0.16,
+        ease: 'power2.out',
+      },
+      throwStart + 0.34
+    );
+  }
 
   // Pin exact 3.50s scenario boundary
   if (clearAfter) {

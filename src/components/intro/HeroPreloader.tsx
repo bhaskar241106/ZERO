@@ -13,10 +13,12 @@ import {
   type ScenarioDomRefs,
 } from './ScenarioController';
 import { FinaleCollageStage } from './ArchivalCollageBoard';
+import { DustbinTarget } from './DustbinTarget';
 import { runHeroRevealTransition } from './HeroReveal';
 import {
   playArchivalDumpCue,
   playArchivalNewspaperCue,
+  playDustbinThrowCue,
   playHeroRevealCue,
 } from '../../sound';
 
@@ -38,6 +40,7 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
   const overlayRef = React.useRef<HTMLDivElement | null>(null);
   const progressBarRef = React.useRef<HTMLDivElement | null>(null);
   const collageRef = React.useRef<HTMLDivElement | null>(null);
+  const dustbinRef = React.useRef<HTMLDivElement | null>(null);
   const refsMap = React.useRef<Partial<Record<ScenarioId, ScenarioDomRefs>>>({});
   const masterTlRef = React.useRef<gsap.core.Timeline | null>(null);
   const revealTlRef = React.useRef<gsap.core.Timeline | null>(null);
@@ -46,6 +49,7 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
   const [scenarios] = React.useState<ScenarioAssetSet[]>(() => getIntroScenarioAssets());
   const [preloadState, setPreloadState] = React.useState<PreloadResult | null>(null);
   const [activePhase, setActivePhase] = React.useState<string>('PREPARING ARCHIVE');
+  const [binFilledCount, setBinFilledCount] = React.useState<number>(0);
 
   const handleRegisterRefs = React.useCallback((id: ScenarioId, refs: ScenarioDomRefs) => {
     refsMap.current[id] = refs;
@@ -136,11 +140,12 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
         );
       }
 
-      // SCENARIO 01: 0.00s – 3.50s (0–2s newspaper_01, 2–3.5s photo_01_01..10)
+      // SCENARIO 01: 0.00s – 3.50s (0–2s newspaper_01, 2–3.08s dump, 3.12–3.5s throw to dustbin)
       master.add(
         buildScenarioTimeline({
           scenarioId: 1,
           refs: r1,
+          dustbinEl: dustbinRef.current,
           clearAfter: true,
           onNewspaperStart: () => {
             setActivePhase('SCENARIO 01 // MADRAS CHRONICLE');
@@ -150,15 +155,21 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
             setActivePhase('SCENARIO 01 // FIELD ARCHIVE DUMP');
             playArchivalDumpCue();
           },
+          onDustbinThrow: () => {
+            setActivePhase('SCENARIO 01 // ARCHIVING TO BIN');
+            setBinFilledCount(1);
+            playDustbinThrowCue();
+          },
         }),
         0
       );
 
-      // SCENARIO 02: 3.50s – 7.00s (3.5–5.5s newspaper_02, 5.5–7s photo_02_01..10)
+      // SCENARIO 02: 3.50s – 7.00s (3.5–5.5s newspaper_02, 5.5–6.58s dump, 6.62–7s throw to dustbin)
       master.add(
         buildScenarioTimeline({
           scenarioId: 2,
           refs: r2,
+          dustbinEl: dustbinRef.current,
           clearAfter: true,
           onNewspaperStart: () => {
             setActivePhase('SCENARIO 02 // BOMBAY HERALD');
@@ -168,15 +179,21 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
             setActivePhase('SCENARIO 02 // MONSOON ARCHIVE DUMP');
             playArchivalDumpCue();
           },
+          onDustbinThrow: () => {
+            setActivePhase('SCENARIO 02 // ARCHIVING TO BIN');
+            setBinFilledCount(2);
+            playDustbinThrowCue();
+          },
         }),
         3.5
       );
 
-      // SCENARIO 03: 7.00s – 10.50s (7–9s newspaper_03, 9–10.5s photo_03_01..10)
+      // SCENARIO 03: 7.00s – 10.50s (7–9s newspaper_03, 9–10.08s dump, 10.12–10.5s throw to dustbin)
       master.add(
         buildScenarioTimeline({
           scenarioId: 3,
           refs: r3,
+          dustbinEl: dustbinRef.current,
           clearAfter: true,
           onNewspaperStart: () => {
             setActivePhase('SCENARIO 03 // CALCUTTA GAZETTE');
@@ -186,13 +203,25 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
             setActivePhase('SCENARIO 03 // FINAL ARCHIVE BURST');
             playArchivalDumpCue();
           },
+          onDustbinThrow: () => {
+            setActivePhase('SCENARIO 03 // ARCHIVING TO BIN');
+            setBinFilledCount(3);
+            playDustbinThrowCue();
+          },
         }),
         7.0
       );
 
-      // 10.50s FINALE: Unified Collage of All 3 Newspaper Cuttings + Prints
+      // 10.50s FINALE: Hide dustbin & reveal Unified Collage of All 3 Newspaper Cuttings + Prints
       if (collageRef.current) {
         const collageItems = collageRef.current.querySelectorAll('[data-collage-item="true"]');
+        if (dustbinRef.current) {
+          master.to(
+            dustbinRef.current,
+            { autoAlpha: 0, duration: 0.25, ease: 'power2.out' },
+            SCENARIOS_DURATION_SECONDS
+          );
+        }
         master.set(collageRef.current, { display: 'flex', autoAlpha: 1 }, SCENARIOS_DURATION_SECONDS);
         master.call(
           () => {
@@ -282,6 +311,8 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
             </div>
           </div>
         )}
+
+        <DustbinTarget binRef={dustbinRef} filledCount={binFilledCount} />
 
         {scenarios.map((scenario) => (
           <ScenarioController
