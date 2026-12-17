@@ -53,10 +53,12 @@ function AppShell({
   initialSlide,
   initialExplode,
   captureMode,
+  deferViewport,
 }: {
   initialSlide: number;
   initialExplode: boolean;
   captureMode: boolean;
+  deferViewport: boolean;
 }) {
   const { tokens } = useTheme();
 
@@ -373,13 +375,17 @@ function AppShell({
             </aside>
 
             <section className="col-span-9 min-h-0">
-              <ThreeRoutersScene
-                initialExploded={initialExplode}
-                initialShowPins={true}
-                captureMode={captureMode}
-                externalSelectedId={activeRouterId}
-                onSelectPart={setActiveRouterId}
-              />
+              {!deferViewport ? (
+                <ThreeRoutersScene
+                  initialExploded={initialExplode}
+                  initialShowPins={true}
+                  captureMode={captureMode}
+                  externalSelectedId={activeRouterId}
+                  onSelectPart={setActiveRouterId}
+                />
+              ) : (
+                <div className="w-full h-full border" style={{ backgroundColor: tokens.canvasBg, borderColor: tokens.border }} />
+              )}
             </section>
           </div>
         ) : (
@@ -522,6 +528,7 @@ export default function App() {
   const captureMode = params.get('capture') === '1';
   const skipIntro = captureMode || params.get('intro') === '0';
   const [introDone, setIntroDone] = React.useState(skipIntro);
+  const [workspaceWarm, setWorkspaceWarm] = React.useState(skipIntro);
 
   return (
     <ThemeProvider>
@@ -529,8 +536,14 @@ export default function App() {
         initialSlide={initialSlide}
         initialExplode={initialExplode}
         captureMode={captureMode}
+        deferViewport={!workspaceWarm}
       />
-      {!introDone && <WatchmakerPreloader onComplete={() => setIntroDone(true)} />}
+      {!introDone && (
+        <WatchmakerPreloader
+          onWarmWorkspace={() => setWorkspaceWarm(true)}
+          onComplete={() => setIntroDone(true)}
+        />
+      )}
     </ThemeProvider>
   );
 }

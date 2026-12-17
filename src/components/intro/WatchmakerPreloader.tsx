@@ -18,6 +18,7 @@ import { useTheme } from '../../theme';
 import { playMicroAssemblySeatCue, playWatchmakerRatchetTick } from '../../sound';
 
 interface WatchmakerPreloaderProps {
+  onWarmWorkspace?: () => void;
   onComplete: () => void;
 }
 
@@ -120,7 +121,7 @@ function BrassStandoff({ position }: { position: [number, number, number] }) {
   );
 }
 
-const TOTAL_ASSEMBLY_SEC = 3.15;
+const TOTAL_ASSEMBLY_SEC = 4.65;
 
 function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
@@ -135,11 +136,18 @@ function easeInOutCubic(t: number): number {
   return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
 }
 
+const ANTENNA_X = [-0.65, 0, 0.65];
+const STATUS_LED_X = [-0.72, -0.58, -0.44, -0.3];
+
 function WatchmakerRig({
   onTelemetry,
+  onFirstFrame,
+  onWarmWorkspace,
   onDone,
 }: {
   onTelemetry: (t: StageTelemetry) => void;
+  onFirstFrame: () => void;
+  onWarmWorkspace?: () => void;
   onDone: () => void;
 }) {
   const pcbTex = React.useMemo(() => getPcbSilkscreenTexture('#15532E'), []);
@@ -150,6 +158,17 @@ function WatchmakerRig({
   const timPadRef = React.useRef<THREE.Mesh>(null);
   const heatsinkGroupRef = React.useRef<THREE.Group>(null);
   const topShellRef = React.useRef<THREE.Group>(null);
+  const antennaRefs = [
+    React.useRef<THREE.Group>(null),
+    React.useRef<THREE.Group>(null),
+    React.useRef<THREE.Group>(null),
+  ];
+  const ledMatRefs = [
+    React.useRef<THREE.MeshStandardMaterial>(null),
+    React.useRef<THREE.MeshStandardMaterial>(null),
+    React.useRef<THREE.MeshStandardMaterial>(null),
+    React.useRef<THREE.MeshStandardMaterial>(null),
+  ];
   const screwRefs = [
     React.useRef<THREE.Group>(null),
     React.useRef<THREE.Group>(null),
@@ -162,20 +181,28 @@ function WatchmakerRig({
     heatsink: false,
     screws: [false, false, false, false],
     shell: false,
+    antennas: false,
+    warmed: false,
     completed: false,
   });
-  const startTimeRef = React.useRef<number | null>(null);
-  const lastUiPush = React.useRef<number>(0);
+  const settledFrameRef = React.useRef(false);
+  const startWallMsRef = React.useRef<number>(0);
+  const lastUiPush = React.useRef(-1);
 
-  useFrame(({ clock, camera }) => {
-    if (startTimeRef.current === null) {
-      startTimeRef.current = clock.elapsedTime;
+  useFrame(({ camera }) => {
+    // Wait until frame 0 heavy shader/environment compilation completes, then run on true wall-clock time
+    if (!settledFrameRef.current) {
+      settledFrameRef.current = true;
+      startWallMsRef.current = performance.now();
+      onFirstFrame();
+      return;
     }
-    const elapsed = clock.elapsedTime - startTimeRef.current;
+
+    const elapsed = Math.max(0, (performance.now() - startWallMsRef.current) / 1000);
     const p = clamp01(elapsed / TOTAL_ASSEMBLY_SEC);
 
-    // Stage 1: 4-Layer FR4 Mainboard seats onto brass standoffs (0.00 -> 0.25)
-    const pcbT = easeOutCubic(p / 0.25);
+    // Stage 1: 4-Layer FR4 Mainboard seats onto brass standoffs (0.00 -> 0.20)
+    const pcbT = easeOutCubic(p / 0.2);
     if (pcbGroupRef.current) {
       pcbGroupRef.current.position.y = 0.08 + (1 - pcbT) * 0.56;
     }
@@ -184,8 +211,8 @@ function WatchmakerRig({
       playMicroAssemblySeatCue('pcb');
     }
 
-    // Stage 2: Thermal pad & copper heatsink descend onto exposed silicon die (0.20 -> 0.45)
-    const hsT = easeOutCubic((p - 0.2) / 0.25);
+    // Stage 2: Thermal pad & copper heatsink descend onto exposed silicon die (0.18 -> 0.36)
+    const hsT = easeOutCubic((p - 0.18) / 0.18);
     if (timPadRef.current) {
       timPadRef.current.position.y = 0.145 + (1 - hsT) * 0.28;
     }
@@ -197,11 +224,11 @@ function WatchmakerRig({
       playMicroAssemblySeatCue('heatsink');
     }
 
-    // Stage 3: 4 helical M2 fasteners thread clockwise into standoffs (0.40 -> 0.74)
+    // Stage 3: 4 helical M2 fasteners thread clockwise into standoffs (0.35 -> 0.64)
     let seatedCount = 0;
     for (let i = 0; i < 4; i++) {
-      const startP = 0.4 + i * 0.045;
-      const raw = clamp01((p - startP) / 0.2);
+      const startP = 0.35 + i * 0.055;
+      const raw = clamp01((p - startP) / 0.125);
       const screwT = easeInOutCubic(raw);
       const [sx, sz] = CORNER_COORDS[i];
       const ref = screwRefs[i].current;
@@ -219,23 +246,52 @@ function WatchmakerRig({
       }
     }
 
-    // Stage 4: Machined anodized top shroud drops & latches shut (0.72 -> 0.92)
-    const shellT = easeInOutCubic((p - 0.72) / 0.19);
+    // Stage 4: Solid CNC aluminum top shroud drops & latches flush (0.62 -> 0.80)
+    const shellT = easeInOutCubic((p - 0.62) / 0.18);
     if (topShellRef.current) {
-      topShellRef.current.position.y = (1 - shellT) * 1.15;
+      topShellRef.current.position.y = (1 - shellT) * 1.12;
     }
     if (shellT >= 0.98 && !cuesFired.current.shell) {
       cuesFired.current.shell = true;
       playMicroAssemblySeatCue('shell');
     }
 
-    // Continuous macro-to-studio camera match-cut choreography
-    const camZoomT = easeInOutCubic((p - 0.18) / 0.82);
+    // Stage 5: Rear blade antennas pivot upright & front status LEDs lock online (0.78 -> 0.91)
+    const antT = easeOutCubic((p - 0.78) / 0.13);
+    for (let i = 0; i < 3; i++) {
+      const antRef = antennaRefs[i].current;
+      if (antRef) {
+        antRef.rotation.x = THREE.MathUtils.lerp(-Math.PI * 0.48, 0.08, antT);
+      }
+    }
+    const ledOnline = antT > 0.65;
+    for (let i = 0; i < 4; i++) {
+      const mat = ledMatRefs[i].current;
+      if (mat) {
+        const col = ledOnline ? (i === 1 ? '#D97706' : '#059669') : '#272B33';
+        mat.color.set(col);
+        mat.emissive.set(ledOnline ? col : '#000000');
+        mat.emissiveIntensity = ledOnline ? 0.55 : 0;
+      }
+    }
+    if (antT >= 0.98 && !cuesFired.current.antennas) {
+      cuesFired.current.antennas = true;
+      playWatchmakerRatchetTick(2);
+    }
+
+    // Warm up Slide 01 cleanly during final hold so handoff is instantaneous
+    if (p >= 0.88 && !cuesFired.current.warmed) {
+      cuesFired.current.warmed = true;
+      onWarmWorkspace?.();
+    }
+
+    // Continuous macro-to-studio camera match-cut choreography settling cleanly before fadeout
+    const camZoomT = easeInOutCubic((p - 0.14) / 0.78);
     const orbitAngle = THREE.MathUtils.lerp(0.55, 0.0, camZoomT);
-    const radius = THREE.MathUtils.lerp(1.42, 3.35, camZoomT);
-    const camY = THREE.MathUtils.lerp(0.86, 1.55, camZoomT);
+    const radius = THREE.MathUtils.lerp(1.42, 3.45, camZoomT);
+    const camY = THREE.MathUtils.lerp(0.86, 1.52, camZoomT);
     const targetX = THREE.MathUtils.lerp(-0.18, 0.0, camZoomT);
-    const targetY = THREE.MathUtils.lerp(0.22, 0.16, camZoomT);
+    const targetY = THREE.MathUtils.lerp(0.22, 0.18, camZoomT);
 
     camera.position.set(
       Math.sin(orbitAngle) * radius + targetX * 0.25,
@@ -245,24 +301,28 @@ function WatchmakerRig({
     camera.lookAt(targetX, targetY, 0);
 
     // Push React HUD telemetry cleanly (~24fps throttle to avoid React overhead)
-    if (clock.elapsedTime - lastUiPush.current > 0.042 || p >= 1) {
-      lastUiPush.current = clock.elapsedTime;
-      const pct = Math.round(p * 100);
-      let stageCode = '01 / 04';
+    if (elapsed - lastUiPush.current > 0.042 || p >= 1) {
+      lastUiPush.current = elapsed;
+      const pct = Math.min(100, Math.round((p / 0.93) * 100));
+      let stageCode = '01 / 05';
       let stageLabel = 'SEATING 4-LAYER FR4 MAINBOARD';
       let zMm = ((1 - pcbT) * 14.0).toFixed(2);
-      if (p >= 0.2 && p < 0.42) {
-        stageCode = '02 / 04';
+      if (p >= 0.18 && p < 0.35) {
+        stageCode = '02 / 05';
         stageLabel = 'ALIGNING TIM PAD & 9-FIN COPPER SINK';
         zMm = ((1 - hsT) * 17.0).toFixed(2);
-      } else if (p >= 0.42 && p < 0.72) {
-        stageCode = '03 / 04';
+      } else if (p >= 0.35 && p < 0.62) {
+        stageCode = '03 / 05';
         stageLabel = 'THREADING ISO M2×0.4 STAINLESS FASTENERS';
         zMm = ((1 - seatedCount / 4) * 8.5).toFixed(2);
-      } else if (p >= 0.72) {
-        stageCode = '04 / 04';
-        stageLabel = p >= 0.94 ? 'OPTICS CALIBRATED → HERO WORKSPACE' : 'LATCHING CNC ALUMINUM TRANSCEIVER SHELL';
+      } else if (p >= 0.62 && p < 0.78) {
+        stageCode = '04 / 05';
+        stageLabel = 'LATCHING CNC ALUMINUM TRANSCEIVER SHELL';
         zMm = ((1 - shellT) * 28.5).toFixed(2);
+      } else if (p >= 0.78) {
+        stageCode = '05 / 05';
+        stageLabel = p >= 0.92 ? 'TRANSCEIVER LOCKED · READY FOR LIVE OPS' : 'DEPLOYING RP-SMA ANTENNAS & LINK OPTICS';
+        zMm = '0.00';
       }
 
       onTelemetry({
@@ -379,8 +439,8 @@ function WatchmakerRig({
         </group>
       ))}
 
-      {/* Stage 4: Machined Brushed-Aluminum Top Housing Shell */}
-      <group ref={topShellRef} position={[0, 1.15, 0]}>
+      {/* Stage 4: Solid CNC Brushed-Aluminum Top Housing Shell + Articulated Antennas + Optical LEDs */}
+      <group ref={topShellRef} position={[0, 1.12, 0]}>
         <ChamferedBox
           args={[2.22, 0.14, 1.54]}
           position={[0, 0.17, 0]}
@@ -390,8 +450,6 @@ function WatchmakerRig({
           bevel={0.025}
           metalness={0.85}
           roughness={0.26}
-          transparent
-          opacity={0.94}
         />
         {/* Recessed Matte Cooling Vent Strips */}
         {[-0.42, 0, 0.42].map((vx, i) => (
@@ -405,24 +463,46 @@ function WatchmakerRig({
           <boxGeometry args={[0.32, 0.006, 0.1]} />
           <meshStandardMaterial color="#D4A037" metalness={0.92} roughness={0.2} />
         </mesh>
-        {/* Side Gold RP-SMA Antenna Bulkhead Connectors */}
-        {[-0.65, 0, 0.65].map((ax, i) => (
-          <mesh key={i} position={[ax, 0.14, -0.79]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.032, 0.032, 0.055, 16]} />
-            <meshStandardMaterial color="#D4A037" metalness={0.94} roughness={0.18} />
+        {/* Front Machined Optical LED Pipes (PWR, WAN, 2.4G, 5G) */}
+        {STATUS_LED_X.map((lx, i) => (
+          <mesh key={i} position={[lx, 0.17, 0.772]}>
+            <boxGeometry args={[0.045, 0.016, 0.012]} />
+            <meshStandardMaterial ref={ledMatRefs[i]} color="#272B33" roughness={0.25} metalness={0.2} />
           </mesh>
+        ))}
+        {/* Rear Gold RP-SMA Antenna Bulkheads + Articulated Blade Antennas */}
+        {ANTENNA_X.map((ax, i) => (
+          <group key={i} position={[ax, 0.14, -0.79]}>
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.032, 0.032, 0.055, 16]} />
+              <meshStandardMaterial color="#D4A037" metalness={0.94} roughness={0.18} />
+            </mesh>
+            <group position={[0, 0, -0.028]} ref={antennaRefs[i]} rotation={[-Math.PI * 0.48, 0, 0]}>
+              <mesh position={[0, 0.22, 0]} castShadow>
+                <boxGeometry args={[0.065, 0.44, 0.022]} />
+                <meshStandardMaterial color="#20242B" roughness={0.42} metalness={0.35} />
+              </mesh>
+              <mesh position={[0, 0.445, 0]}>
+                <boxGeometry args={[0.058, 0.02, 0.024]} />
+                <meshStandardMaterial color="#D4A037" metalness={0.92} roughness={0.2} />
+              </mesh>
+            </group>
+          </group>
         ))}
       </group>
     </group>
   );
 }
 
-export const WatchmakerPreloader: React.FC<WatchmakerPreloaderProps> = ({ onComplete }) => {
+export const WatchmakerPreloader: React.FC<WatchmakerPreloaderProps> = ({
+  onWarmWorkspace,
+  onComplete,
+}) => {
   const { tokens } = useTheme();
   const [fadingOut, setFadingOut] = React.useState(false);
   const [telemetry, setTelemetry] = React.useState<StageTelemetry>({
     pct: 0,
-    stageCode: '01 / 04',
+    stageCode: '01 / 05',
     stageLabel: 'SEATING 4-LAYER FR4 MAINBOARD',
     zMm: '14.00',
     torqueNm: '0.00',
@@ -430,24 +510,37 @@ export const WatchmakerPreloader: React.FC<WatchmakerPreloaderProps> = ({ onComp
   });
 
   const finishedRef = React.useRef(false);
+  const firstFrameSeenRef = React.useRef(false);
+  const ceilingTimerRef = React.useRef<number | null>(null);
 
   const finishSequence = React.useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
+    onWarmWorkspace?.();
     setFadingOut(true);
     window.setTimeout(() => {
       onComplete();
-    }, 360);
-  }, [onComplete]);
+    }, 380);
+  }, [onComplete, onWarmWorkspace]);
 
-  // Hard fallback guarantee + Escape shortcut so loading never blocks
+  const handleFirstFrame = React.useCallback(() => {
+    firstFrameSeenRef.current = true;
+    if (ceilingTimerRef.current !== null) window.clearTimeout(ceilingTimerRef.current);
+    // Once rendering starts, allow plenty of time for the 4.65s wall-clock sequence to finish naturally
+    ceilingTimerRef.current = window.setTimeout(finishSequence, 7000);
+  }, [finishSequence]);
+
+  // Safe watchdogs: only recover if WebGL never renders frame 1 or exceeds hard safety ceiling
   React.useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (mq?.matches) {
       finishSequence();
       return;
     }
-    const hardTimer = window.setTimeout(finishSequence, 4200);
+    const noWebGlTimer = window.setTimeout(() => {
+      if (!firstFrameSeenRef.current) finishSequence();
+    }, 6500);
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === ' ') {
         finishSequence();
@@ -455,7 +548,8 @@ export const WatchmakerPreloader: React.FC<WatchmakerPreloaderProps> = ({ onComp
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      window.clearTimeout(hardTimer);
+      window.clearTimeout(noWebGlTimer);
+      if (ceilingTimerRef.current !== null) window.clearTimeout(ceilingTimerRef.current);
       window.removeEventListener('keydown', onKey);
     };
   }, [finishSequence]);
@@ -467,14 +561,14 @@ export const WatchmakerPreloader: React.FC<WatchmakerPreloaderProps> = ({ onComp
         backgroundColor: tokens.canvasBg,
         color: tokens.textPrimary,
         opacity: fadingOut ? 0 : 1,
-        transition: 'opacity 340ms cubic-bezier(0.22, 1, 0.36, 1)',
+        transition: 'opacity 380ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
       className="fixed inset-0 z-50 select-none overflow-hidden"
     >
       {/* Dedicated Light Drafting Studio Three.js Canvas matching Slide 01 */}
       <Canvas
         shadows
-        dpr={[1.5, 2]}
+        dpr={[1, 2]}
         camera={{ position: [0.75, 0.86, 1.25], fov: 27, near: 0.01, far: 50 }}
         gl={{
           antialias: true,
@@ -485,7 +579,7 @@ export const WatchmakerPreloader: React.FC<WatchmakerPreloaderProps> = ({ onComp
         style={{ background: tokens.canvasBg }}
       >
         <color attach="background" args={[tokens.canvasBg]} />
-        <Environment resolution={256} frames={1}>
+        <Environment resolution={128} frames={1}>
           <Lightformer form="rect" intensity={2.8} color="#FFFFFF" position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[20, 12, 1]} />
           <Lightformer form="rect" intensity={1.8} color="#E6F0FA" position={[-12, 5, -5]} rotation={[0, Math.PI / 2.6, 0]} scale={[14, 6, 1]} />
           <Lightformer form="rect" intensity={1.6} color="#FFF3DC" position={[12, 5, 6]} rotation={[0, -Math.PI / 2.6, 0]} scale={[14, 6, 1]} />
@@ -497,10 +591,15 @@ export const WatchmakerPreloader: React.FC<WatchmakerPreloaderProps> = ({ onComp
           intensity={1.9}
           color="#FFFBF2"
           castShadow
-          shadow-mapSize={[2048, 2048]}
+          shadow-mapSize={[512, 512]}
           shadow-bias={-0.0002}
         />
-        <WatchmakerRig onTelemetry={setTelemetry} onDone={finishSequence} />
+        <WatchmakerRig
+          onTelemetry={setTelemetry}
+          onFirstFrame={handleFirstFrame}
+          onWarmWorkspace={onWarmWorkspace}
+          onDone={finishSequence}
+        />
       </Canvas>
 
       {/* Precision Optical Hairline Framing Overlay (0.5px rules, zero neon) */}
