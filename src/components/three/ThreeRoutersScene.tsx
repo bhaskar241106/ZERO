@@ -4,6 +4,7 @@ import { Line } from '@react-three/drei';
 import {
   CalloutPin,
   ChamferedBox,
+  ConduitCurve,
   ExplodableGroup,
   ExtrudedHeatsink,
   IcChip,
@@ -601,10 +602,14 @@ export function ThreeRoutersScene({
   initialExploded = false,
   initialShowPins = true,
   captureMode = false,
+  externalSelectedId,
+  onSelectPart,
 }: {
   initialExploded?: boolean;
   initialShowPins?: boolean;
   captureMode?: boolean;
+  externalSelectedId?: string;
+  onSelectPart?: (id: string) => void;
 }) {
   const { tokens } = useTheme();
   const [preset, setPreset] = React.useState<CameraPreset>('ISOMETRIC');
@@ -613,7 +618,16 @@ export function ThreeRoutersScene({
   const [showPins, setShowPins] = React.useState(initialShowPins);
   const [showGrid, setShowGrid] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(false);
-  const [selectedId, setSelectedId] = React.useState<string>('netgear');
+  const [internalSelectedId, setInternalSelectedId] = React.useState<string>('netgear');
+
+  const selectedId = externalSelectedId ?? internalSelectedId;
+  const setSelectedId = React.useCallback(
+    (id: string) => {
+      setInternalSelectedId(id);
+      onSelectPart?.(id);
+    },
+    [onSelectPart]
+  );
 
   const selectedSpec = THREE_ROUTER_SPECS.find((s) => s.id === selectedId) || THREE_ROUTER_SPECS[0];
 
@@ -667,6 +681,60 @@ export function ThreeRoutersScene({
           <TpLinkRouter position={[-3.7, 0, 0]} exploded={exploded} onSelect={setSelectedId} />
           <DLinkRouter position={[0, 0, 0]} exploded={exploded} onSelect={setSelectedId} />
           <NetgearRouter position={[3.7, 0, 0]} exploded={exploded} onSelect={setSelectedId} />
+
+          {/* Live Packet Transfer & Dual-Path Failover Mesh Between the 3 Routers */}
+          <group>
+            {/* Primary WAN/LAN Wired Backhaul: TP-Link -> D-Link -> NETGEAR */}
+            <ConduitCurve
+              start={[-3.15, 0.28, -0.68]}
+              end={[-0.65, 0.28, -0.68]}
+              lift={0.55}
+              color="#38BDF8"
+              reverseColor="#F59E0B"
+              speed={0.55}
+              packetCount={3}
+              bidirectional
+            />
+            <ConduitCurve
+              start={[0.65, 0.28, -0.68]}
+              end={[3.05, 0.28, -0.68]}
+              lift={0.55}
+              color="#10B981"
+              reverseColor="#38BDF8"
+              speed={0.58}
+              packetCount={3}
+              bidirectional
+            />
+            {/* High-Gain RF Antenna Telemetry Hop */}
+            <ConduitCurve
+              start={[-3.7, 0.92, -0.78]}
+              end={[0, 1.02, -0.76]}
+              lift={0.62}
+              color="#38BDF8"
+              speed={0.46}
+              packetCount={2}
+            />
+            <ConduitCurve
+              start={[0, 1.02, -0.76]}
+              end={[3.7, 1.18, -0.82]}
+              lift={0.62}
+              color="#10B981"
+              speed={0.48}
+              packetCount={2}
+            />
+            {/* Cross-Gateway Failover Bypass Arc: TP-Link <-> NETGEAR */}
+            <ConduitCurve
+              start={[-3.7, 0.36, 0.55]}
+              end={[3.7, 0.36, 0.55]}
+              lift={1.15}
+              color="#F59E0B"
+              reverseColor="#EF4444"
+              speed={0.34}
+              packetCount={4}
+              bidirectional
+              packetRadius={0.058}
+            />
+          </group>
 
           {showPins && (
             <group>

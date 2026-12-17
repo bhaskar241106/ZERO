@@ -177,6 +177,21 @@ export function EcosystemHierarchyScene() {
           <SculptedEmergencyVehicle position={[2.8, 0.37, 4.1]} rotationY={-Math.PI / 2} variant="police" scale={0.82} onClick={(e) => { e.stopPropagation(); setSel('officer'); }} />
           <SculptedEmergencyVehicle position={[-1.6, 0.37, -0.35]} rotationY={Math.PI / 2} variant="police" scale={0.82} onClick={(e) => { e.stopPropagation(); setSel('officer'); }} />
 
+          {/* Live Civic Packet Transfer & Escalation Conduits */}
+          <group>
+            {/* Citizen 5G Tower -> Backend :5001 Pavilion */}
+            <ConduitCurve start={[3.65, 2.05, -2.6]} end={[-3.25 - exp * 0.6, 1.45 + exp * 0.4, 1.45]} lift={1.25} color="#EF4444" speed={0.44} packetCount={3} />
+            {/* Backend :5001 <-> City Glass Rotunda */}
+            <ConduitCurve start={[-3.25 - exp * 0.6, 1.35 + exp * 0.4, 1.45]} end={[1.9 + exp * 0.5, 1.5 + exp * 0.45, 1.7]} lift={0.85} color="#38BDF8" reverseColor="#10B981" speed={0.52} packetCount={3} bidirectional />
+            {/* City Rotunda -> Police Precinct -> Patrol SUVs */}
+            <ConduitCurve start={[1.9 + exp * 0.5, 1.35 + exp * 0.45, 1.7]} end={[-1.15, 1.05, 2.2]} lift={0.55} color="#2563EB" speed={0.58} packetCount={2} />
+            <ConduitCurve start={[-1.15, 0.95, 2.2]} end={[-2.9, 0.72, 4.1]} lift={0.5} color="#10B981" speed={0.62} packetCount={2} />
+            <ConduitCurve start={[-1.15, 0.95, 2.2]} end={[2.8, 0.72, 4.1]} lift={0.65} color="#10B981" speed={0.52} packetCount={2} />
+            {/* Authority Escalation: City -> District EOC -> State Capitol HQ */}
+            <ConduitCurve start={[1.9 + exp * 0.5, 1.65 + exp * 0.45, 1.7]} end={[1.4, 1.85 + exp * 0.5, -2.55]} lift={0.95} color="#F59E0B" speed={0.45} packetCount={3} />
+            <ConduitCurve start={[1.4, 1.9 + exp * 0.5, -2.55]} end={[-1.4, 2.85 + exp * 0.9, -2.55]} lift={0.85} color="#DC2626" reverseColor="#F59E0B" speed={0.48} packetCount={3} bidirectional />
+          </group>
+
           {pins && (
             <group>
               <CalloutPin from={[-1.4, 3.85 + exp * 0.9, -2.55]} to={[-2.95, 3.8 + exp * 0.9, -2.55]} label="STATE CAPITOL HQ" sub="/admin · HELIPAD + STEEL EXOSKELETON" color="#DC2626" onClick={() => setSel('state')} />
@@ -370,6 +385,14 @@ export function CommandWorkstationScene() {
             <ChamferedBox args={[0.48, 0.28, 0.36]} position={[0.72, 0.14, 1.38]} rotation={[0, -0.35, 0]} color="#D9531E" bevel={0.02} roughness={0.48} metalness={0.12} />
           </group>
 
+          {/* Live Telemetry & Dispatch Packet Streams inside EOC & Garage Bay */}
+          <group>
+            <ConduitCurve start={[-4.75, 1.85, -2.55]} end={[-1.0, 2.15 + exp * 0.3, -3.45]} lift={0.45} color="#10B981" reverseColor="#38BDF8" speed={0.55} packetCount={3} bidirectional />
+            <ConduitCurve start={[-4.75, 1.45, -2.55]} end={[-0.95, 1.25 + exp * 0.25, -0.95]} lift={0.45} color="#38BDF8" reverseColor="#10B981" speed={0.52} packetCount={3} bidirectional />
+            <ConduitCurve start={[-0.95, 1.35 + exp * 0.25, -0.95]} end={[-1.0, 2.0 + exp * 0.3, -3.45]} lift={0.35} color="#F59E0B" speed={0.6} packetCount={2} />
+            <ConduitCurve start={[-0.95, 1.35 + exp * 0.25, -0.95]} end={[4.15, 1.05, -0.65]} lift={0.95} color="#EF4444" reverseColor="#F59E0B" speed={0.44} packetCount={3} bidirectional />
+          </group>
+
           {pins && (
             <group>
               <CalloutPin from={[-1.0, 3.45 + exp * 0.3, -3.5]} to={[-1.0, 3.45 + exp * 0.3, -2.6]} label="2×4 GIS & RADAR WALL" sub="8-SCREEN PANORAMIC TELEMETRY" color="#38BDF8" onClick={() => setSel('monitors')} />
@@ -536,6 +559,16 @@ export function SosDualPathScene() {
             )}
           </group>
 
+          {/* Dual-Path SOS Packet Transfer Streams (Path A: 5G TLS | Path B: GSM SMS Failover) */}
+          <group>
+            {/* Path A: SafeWalk iPhone -> 5G Tower -> Backend :5001 Server Rack */}
+            <ConduitCurve start={[-3.25, 1.68, -0.1]} end={[-0.45, 2.38, -0.65]} lift={0.55} color="#38BDF8" speed={0.58} packetCount={3} />
+            <ConduitCurve start={[-0.45, 2.38, -0.65]} end={[3.2, 1.85, -0.25]} lift={0.62} color="#10B981" reverseColor="#38BDF8" speed={0.56} packetCount={3} bidirectional />
+            {/* Path B: SafeWalk iPhone -> 4-Antenna GSM Gateway (/receiver) -> DB Cluster */}
+            <ConduitCurve start={[-3.25, 1.28, 0.32]} end={[0.65, 1.05, 0.65]} lift={0.42} color="#F59E0B" speed={0.48} packetCount={3} />
+            <ConduitCurve start={[0.65, 1.05, 0.65]} end={[4.15, 1.25, 0.25]} lift={0.58} color="#EF4444" reverseColor="#F59E0B" speed={0.5} packetCount={3} bidirectional />
+          </group>
+
           {pins && (
             <group>
               <CalloutPin from={[-4.0, 2.55, 0]} to={[-4.0, 3.2, 0.2]} label="EXPLODED SAFEWALK IPHONE" sub="6 STANDING HARDWARE LAYERS" color="#DC2626" onClick={() => setSel('device')} />
@@ -663,9 +696,10 @@ export function GisDispatchScene() {
             <SculptedEmergencyVehicle position={[1.15, 0, 0.25]} rotationY={-Math.PI / 2 + 0.1} variant="police" scale={0.86} />
           </group>
 
-          {/* OSRM Route Trace Ribbon */}
-          <ConduitCurve start={[-3.6, 0.9, -2.2]} end={[-2.1, 0.75, -0.05]} color="#F59E0B" lift={0.45} />
-          <ConduitCurve start={[-2.1, 0.75, -0.05]} end={[3.2, 1.35, 0.5]} color="#38BDF8" lift={0.85} />
+          {/* OSRM Route & Dispatch Telemetry Packet Streams */}
+          <ConduitCurve start={[-3.6, 0.9, -2.2]} end={[-2.1, 0.75, -0.05]} color="#F59E0B" reverseColor="#38BDF8" lift={0.45} speed={0.55} packetCount={3} bidirectional />
+          <ConduitCurve start={[-2.1, 0.75, -0.05]} end={[3.2, 1.35, 0.5]} color="#38BDF8" reverseColor="#10B981" lift={0.85} speed={0.52} packetCount={3} bidirectional />
+          <ConduitCurve start={[-3.95, 1.65 + exp * 0.4, -2.55]} end={[3.65 + exp * 0.6, 1.85, -0.4]} color="#10B981" reverseColor="#F59E0B" lift={1.05} speed={0.44} packetCount={3} bidirectional />
 
           {/* Frameless Tempered Glass Partition Wall */}
           <ZoneDivider position={[1.75, 0.34, 0]} length={6.6} height={2.3} />

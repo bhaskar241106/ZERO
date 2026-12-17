@@ -393,16 +393,27 @@ export function ConduitCurve({
   lift = 0.55,
   color = '#38BDF8',
   pulseColor = '#FFFFFF',
-  speed = 0.55,
+  reverseColor,
+  speed = 0.48,
+  packetCount = 3,
+  bidirectional = false,
+  packetRadius = 0.052,
 }: {
   start: [number, number, number];
   end: [number, number, number];
   lift?: number;
   color?: string;
   pulseColor?: string;
+  reverseColor?: string;
   speed?: number;
+  packetCount?: number;
+  bidirectional?: boolean;
+  packetRadius?: number;
 }) {
-  const pulseRef = React.useRef<THREE.Mesh>(null);
+  const forwardRefs = React.useRef<Array<THREE.Group | null>>([]);
+  const reverseRefs = React.useRef<Array<THREE.Group | null>>([]);
+  const tmpVec = React.useMemo(() => new THREE.Vector3(), []);
+
   const curve = React.useMemo(() => {
     const mid: [number, number, number] = [
       (start[0] + end[0]) / 2,
@@ -416,22 +427,79 @@ export function ConduitCurve({
     );
   }, [start, end, lift]);
 
-  const pts = React.useMemo(() => curve.getPoints(28).map((p) => [p.x, p.y, p.z] as [number, number, number]), [curve]);
+  const pts = React.useMemo(() => curve.getPoints(32).map((p) => [p.x, p.y, p.z] as [number, number, number]), [curve]);
 
   useFrame(({ clock }) => {
-    if (!pulseRef.current) return;
-    const t = (clock.getElapsedTime() * speed) % 1;
-    const p = curve.getPoint(t);
-    pulseRef.current.position.copy(p);
+    const elapsed = clock.getElapsedTime();
+    for (let i = 0; i < packetCount; i++) {
+      const grp = forwardRefs.current[i];
+      if (grp) {
+        const t = (elapsed * speed + i / packetCount) % 1;
+        curve.getPoint(t, tmpVec);
+        grp.position.copy(tmpVec);
+      }
+      if (bidirectional) {
+        const rev = reverseRefs.current[i];
+        if (rev) {
+          const tRev = 1 - ((elapsed * speed * 0.85 + (i + 0.5) / packetCount) % 1);
+          curve.getPoint(tRev, tmpVec);
+          rev.position.copy(tmpVec);
+        }
+      }
+    }
   });
+
+  const revCol = reverseColor || color;
 
   return (
     <group>
-      <Line points={pts} color={color} lineWidth={1.6} transparent opacity={0.78} />
-      <mesh ref={pulseRef}>
-        <sphereGeometry args={[0.048, 10, 10]} />
-        <meshBasicMaterial color={pulseColor} />
+      <Line points={pts} color={color} lineWidth={1.85} transparent opacity={0.82} />
+      {/* Terminal Anchor Nodes */}
+      <mesh position={start}>
+        <sphereGeometry args={[packetRadius * 0.95, 10, 10]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} />
       </mesh>
+      <mesh position={end}>
+        <sphereGeometry args={[packetRadius * 0.95, 10, 10]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} />
+      </mesh>
+      {/* Forward Packet Stream */}
+      {Array.from({ length: packetCount }, (_, i) => (
+        <group
+          key={`fwd-${i}`}
+          ref={(el) => {
+            forwardRefs.current[i] = el;
+          }}
+        >
+          <mesh>
+            <sphereGeometry args={[packetRadius, 12, 12]} />
+            <meshBasicMaterial color={pulseColor} />
+          </mesh>
+          <mesh>
+            <sphereGeometry args={[packetRadius * 1.85, 12, 12]} />
+            <meshBasicMaterial color={color} transparent opacity={0.34} />
+          </mesh>
+        </group>
+      ))}
+      {/* Optional Reverse Packet Stream */}
+      {bidirectional &&
+        Array.from({ length: packetCount }, (_, i) => (
+          <group
+            key={`rev-${i}`}
+            ref={(el) => {
+              reverseRefs.current[i] = el;
+            }}
+          >
+            <mesh>
+              <sphereGeometry args={[packetRadius * 0.88, 12, 12]} />
+              <meshBasicMaterial color="#FDE68A" />
+            </mesh>
+            <mesh>
+              <sphereGeometry args={[packetRadius * 1.7, 12, 12]} />
+              <meshBasicMaterial color={revCol} transparent opacity={0.3} />
+            </mesh>
+          </group>
+        ))}
     </group>
   );
 }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {
   CalloutPin,
   ChamferedBox,
+  ConduitCurve,
   DatabaseDrum3D,
   ExplodableGroup,
   ExtrudedHeatsink,
@@ -253,6 +254,15 @@ export function TechStackScene3D() {
                 onClick={() => setActiveIdx(idx)}
               />
             ))}
+
+          {/* Inter-Stack Packet Flow Conduits */}
+          <group>
+            <ConduitCurve start={[-3.3, 1.1 + exp * 0.3, 1.45]} end={[-3.3, 1.7 + exp * 0.6, -1.55]} lift={0.65} color="#38BDF8" speed={0.52} packetCount={3} />
+            <ConduitCurve start={[0, 1.0 + exp * 0.3, 1.45]} end={[-3.0, 1.65 + exp * 0.6, -1.55]} lift={0.75} color="#10B981" speed={0.48} packetCount={3} />
+            <ConduitCurve start={[3.3, 0.95 + exp * 0.3, 1.45]} end={[-2.75, 1.65 + exp * 0.6, -1.55]} lift={1.05} color="#2563EB" reverseColor="#38BDF8" speed={0.44} packetCount={3} bidirectional />
+            <ConduitCurve start={[-2.75, 1.75 + exp * 0.6, -1.55]} end={[-0.5, 1.75 + exp * 0.6, -1.55]} lift={0.48} color="#F59E0B" reverseColor="#10B981" speed={0.55} packetCount={3} bidirectional />
+            <ConduitCurve start={[0.5, 1.75 + exp * 0.6, -1.55]} end={[2.75, 1.75 + exp * 0.6, -1.55]} lift={0.48} color="#10B981" reverseColor="#EA580C" speed={0.55} packetCount={3} bidirectional />
+          </group>
         </CadViewportCanvas>
 
         <SpecOverlayCard
@@ -414,6 +424,14 @@ export function DatabaseSyncScene() {
               <CalloutPin from={[3.7, 1.15, 1.05]} to={[4.1, 1.85, 1.45]} label="TOPO MAP + EARTH GLOBE" sub="LEAFLET 2D ≠ CESIUMJS 3D" color="#D97706" onClick={() => setSel('gis')} />
             </group>
           )}
+
+          {/* Edge Queue -> SQLite WAL -> Supabase Postgres -> GIS Sync Streams */}
+          <group>
+            <ConduitCurve start={[-2.75, 1.25, -0.85]} end={[-0.45, 1.55 + exp * 0.4, -0.15]} lift={0.55} color="#10B981" reverseColor="#38BDF8" speed={0.54} packetCount={3} bidirectional />
+            <ConduitCurve start={[-2.65, 0.85, 1.0]} end={[-0.45, 1.15 + exp * 0.4, 0.2]} lift={0.45} color="#F59E0B" speed={0.5} packetCount={3} />
+            <ConduitCurve start={[0.45, 1.65 + exp * 0.4, -0.1]} end={[3.2, 2.15 + exp * 0.25, -0.75]} lift={0.62} color="#38BDF8" reverseColor="#10B981" speed={0.56} packetCount={3} bidirectional />
+            <ConduitCurve start={[3.4, 1.55, -0.75]} end={[3.75, 1.05, 1.05]} lift={0.45} color="#D97706" speed={0.48} packetCount={2} />
+          </group>
         </CadViewportCanvas>
 
         <SpecOverlayCard items={DB_PARTS} activeId={sel} onSelect={(id) => setSel(String(id))} body={info.spec} />
@@ -571,6 +589,12 @@ export function HardwareEngineeringScene() {
               <CalloutPin from={[-2.6, 0.65 + exp * 0.85, 0.25]} to={[-2.7, 1.55 + exp * 0.85, 0.35]} label="FIELD SMS GATEWAY" sub="DUAL RP-SMA + OLED" color="#D97706" onClick={() => setSel('gateway')} />
             </group>
           )}
+
+          {/* Gateway <-> 4U Command Node Ethernet & Telemetry Backhaul */}
+          <group>
+            <ConduitCurve start={[-2.05, 0.72 + exp * 0.6, -0.25]} end={[-0.35, 0.68, -0.25]} lift={0.45} color="#0284C7" reverseColor="#F59E0B" speed={0.58} packetCount={3} bidirectional />
+            <ConduitCurve start={[-1.75, 0.35, 0.3]} end={[-0.35, 0.35, 0.3]} lift={0.28} color="#10B981" speed={0.52} packetCount={2} />
+          </group>
         </CadViewportCanvas>
 
         <SpecOverlayCard items={HW_PARTS} activeId={sel} onSelect={(id) => setSel(String(id))} body={info.spec} />
@@ -768,6 +792,13 @@ export function SecurityGhostEspScene() {
               <CalloutPin from={[5.0, 2.25, 0.45]} to={[5.0, 2.95, 0.45]} label="COPPER FARADAY + GHOSTESP" sub="ISOLATED RF TELEMETRY LAB" color="#EF4444" onClick={() => setSel('ghostesp')} />
             </group>
           )}
+
+          {/* Authenticated Packet Stream through L1-L7 Arches into Armored Vault + Isolated Faraday RF Probe */}
+          <group>
+            <ConduitCurve start={[-5.7, 0.82, -0.3]} end={[1.6, 0.82, -0.3]} lift={0.04} color="#34D399" speed={0.62} packetCount={4} packetRadius={0.055} />
+            <ConduitCurve start={[1.6, 0.82, -0.3]} end={[2.05, 1.45, -1.9]} lift={0.35} color="#38BDF8" speed={0.55} packetCount={2} />
+            <ConduitCurve start={[5.0, 1.48 + exp * 0.45, 0.45]} end={[6.25, 1.04, 1.15]} lift={0.28} color="#EF4444" speed={0.5} packetCount={2} />
+          </group>
         </CadViewportCanvas>
 
         <SpecOverlayCard items={SEC_PARTS} activeId={sel} onSelect={(id) => setSel(String(id))} body={info.spec} />
@@ -921,6 +952,15 @@ export function AuditGapsScene() {
               <CalloutPin from={[2.65, 1.85 + exp * 0.4, 1.45]} to={[2.9, 2.55 + exp * 0.4, 1.8]} label="NPM AUDIT / PENTEST SCOPE" sub="NOT VERIFIED" color="#F59E0B" onClick={() => setSel('g6')} />
             </group>
           )}
+
+          {/* Diagnostic Probe & Service Parity Audit Streams */}
+          <group>
+            <ConduitCurve start={[-4.5, 1.85, -2.2]} end={[-2.2, 1.45, -2.2]} lift={0.45} color="#38BDF8" reverseColor="#F59E0B" speed={0.5} packetCount={2} bidirectional />
+            <ConduitCurve start={[-2.2, 1.45, -2.2]} end={[0.25, 1.5, -2.2]} lift={0.45} color="#38BDF8" speed={0.52} packetCount={2} />
+            <ConduitCurve start={[0.25, 1.5, -2.2]} end={[2.45, 1.35, -2.2]} lift={0.45} color="#F59E0B" speed={0.52} packetCount={2} />
+            <ConduitCurve start={[2.45, 1.35, -2.2]} end={[4.45, 1.65, -2.2]} lift={0.45} color="#10B981" reverseColor="#EF4444" speed={0.48} packetCount={3} bidirectional />
+            <ConduitCurve start={[2.45, 1.3, -2.2]} end={[2.65, 1.45 + exp * 0.4, 1.5]} lift={0.65} color="#EF4444" speed={0.54} packetCount={3} />
+          </group>
         </CadViewportCanvas>
 
         <SpecOverlayCard items={AUDIT_GAPS} activeId={sel} onSelect={(id) => setSel(String(id))} body={info.spec} accentColor={tokens.accentCrimson} />
@@ -1075,6 +1115,15 @@ export function UnifiedFutureScene() {
               <CalloutPin from={[0, 1.65, 2.55]} to={[-0.6, 2.55, 3.25]} label="PRECINCT GARAGE + 5G TOWER" sub="/station · /officer · /receiver" color="#EF4444" />
             </group>
           )}
+
+          {/* Unified Smart-City Campus Packet & Satellite Uplink Conduits */}
+          <group>
+            <ConduitCurve start={[2.15, 2.75, 2.2]} end={[0, 2.75 + exp * 0.85, -2.75]} lift={1.25} color="#EF4444" reverseColor="#F59E0B" speed={0.44} packetCount={3} bidirectional />
+            <ConduitCurve start={[0, 2.35 + exp * 0.85, -2.75]} end={[-3.65, 1.75, -0.45]} lift={0.75} color="#38BDF8" reverseColor="#F59E0B" speed={0.5} packetCount={3} bidirectional />
+            <ConduitCurve start={[0, 2.35 + exp * 0.85, -2.75]} end={[3.65, 1.75, -0.45]} lift={0.75} color="#10B981" reverseColor="#F59E0B" speed={0.5} packetCount={3} bidirectional />
+            <ConduitCurve start={[-3.65, 1.65, -0.45]} end={[0, 1.35, 2.55]} lift={0.7} color="#38BDF8" speed={0.54} packetCount={2} />
+            <ConduitCurve start={[3.65, 1.65, -0.45]} end={[0, 1.35, 2.55]} lift={0.7} color="#10B981" speed={0.54} packetCount={2} />
+          </group>
         </CadViewportCanvas>
 
         <div

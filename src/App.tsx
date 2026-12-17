@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ChevronLeft, ChevronRight, Grid, Maximize2, Moon, Sun, X } from 'lucide-react';
+import { Activity, AlertTriangle, ChevronLeft, ChevronRight, Grid, Maximize2, Moon, Sun, X } from 'lucide-react';
 import { ThemeProvider, useTheme, type ThemeMode } from './theme';
 import { ThreeRoutersScene } from './components/three/ThreeRoutersScene';
 import {
@@ -53,6 +53,37 @@ function AppShell({
 
   const [current, setCurrent] = React.useState<number>(initialSlide);
   const [gridOpen, setGridOpen] = React.useState(false);
+  const [activeRouterId, setActiveRouterId] = React.useState<string>('tplink');
+
+  const scenarioHops = React.useMemo(
+    () => [
+      {
+        id: 'tplink',
+        step: 'HOP 01',
+        node: 'TP-LINK AX55 · EDGE INGRESS',
+        packet: 'PKT: SOS_TLS + SHA-256 GPS',
+        desc: 'Citizen SafeWalk app triggers SOS during corridor congestion; Wi-Fi 6 gateway buffers encrypted payload.',
+        color: tokens.accentBlue,
+      },
+      {
+        id: 'dlink',
+        step: 'HOP 02',
+        node: 'D-LINK DIR-825 · FAILOVER RELAY',
+        packet: 'PKT: MESH + /receiver SMS',
+        desc: 'Primary fiber drops—DIR-825 bridges local RF mesh & GSM SMS packets around dead cellular zones.',
+        color: tokens.accentAmber,
+      },
+      {
+        id: 'netgear',
+        step: 'HOP 03',
+        node: 'NETGEAR R7000 · COMMAND UPLINK',
+        packet: 'PKT: QOS DISPATCH → 1,088',
+        desc: 'Stealth relay prioritizes emergency traffic to APSAC DispatchService, routing the nearest police unit.',
+        color: tokens.accentEmerald,
+      },
+    ],
+    [tokens]
+  );
 
   const goTo = React.useCallback((n: number) => {
     setCurrent(Math.max(1, Math.min(11, n)));
@@ -181,37 +212,98 @@ function AppShell({
         {current === 1 ? (
           <div className="flex-1 min-h-0 grid grid-cols-12 gap-3">
             <aside
-              className="col-span-3 border p-5 flex flex-col justify-between transition-colors"
+              className="col-span-3 min-h-0 border p-4 flex flex-col justify-between gap-3 overflow-y-auto transition-colors"
               style={{ borderColor: tokens.border, backgroundColor: tokens.panelBg }}
             >
-              <div>
+              <div className="flex flex-col gap-3">
+                <div>
+                  <div
+                    className="inline-block px-2 py-0.5 border font-mono text-[9.5px] font-semibold mb-2.5"
+                    style={{
+                      borderColor: tokens.accentCrimson,
+                      backgroundColor: isLight ? 'rgba(220,38,38,0.08)' : 'rgba(239,68,68,0.12)',
+                      color: tokens.accentCrimson,
+                    }}
+                  >
+                    ENGINEERING DOSSIER // 01 / 11
+                  </div>
+                  <h1 className="font-display font-bold text-4xl tracking-tight mb-1" style={{ color: tokens.textPrimary }}>
+                    HERO
+                  </h1>
+                  <div className="font-display text-sm font-semibold mb-2" style={{ color: tokens.accentAmber }}>
+                    Hybrid Emergency Response &amp; Operations
+                  </div>
+                  <p className="text-[11.5px] leading-relaxed" style={{ color: tokens.textSecondary }}>
+                    Unified civic command, dual-path SOS ingress, and multi-router edge telemetry connecting Citizens, Stations, Districts, and State Oversight.
+                  </p>
+                </div>
+
+                {/* Problem Statement Box */}
                 <div
-                  className="inline-block px-2 py-0.5 border font-mono text-[9.5px] font-semibold mb-4"
+                  className="border p-2.5"
                   style={{
                     borderColor: tokens.accentCrimson,
-                    backgroundColor: isLight ? 'rgba(220,38,38,0.08)' : 'rgba(239,68,68,0.12)',
-                    color: tokens.accentCrimson,
+                    backgroundColor: isLight ? 'rgba(220,38,38,0.05)' : 'rgba(239,68,68,0.08)',
                   }}
                 >
-                  ENGINEERING DOSSIER // 01 / 11
+                  <div className="flex items-center gap-1.5 font-mono text-[9.5px] font-bold mb-1" style={{ color: tokens.accentCrimson }}>
+                    <AlertTriangle className="w-3 h-3 shrink-0" />
+                    <span>PROBLEM // SINGLE-LINK BLACKOUTS</span>
+                  </div>
+                  <p className="text-[11px] leading-snug" style={{ color: tokens.textSecondary }}>
+                    When storms or grid failures knock out cellular data or fiber backhaul, citizens cannot transmit SOS telemetry and stations lose real-time coordination.
+                  </p>
                 </div>
-                <h1 className="font-display font-bold text-5xl tracking-tight mb-2" style={{ color: tokens.textPrimary }}>
-                  HERO
-                </h1>
-                <div className="font-display text-base font-semibold mb-4" style={{ color: tokens.accentAmber }}>
-                  Hybrid Emergency Response &amp; Operations
+
+                {/* Interactive Live Scenario Hops */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between font-mono text-[9.5px] font-bold" style={{ color: tokens.accentAmber }}>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Activity className="w-3 h-3" />
+                      <span>SCENARIO // CYCLONE CORRIDOR</span>
+                    </span>
+                    <span style={{ color: tokens.textMuted }}>CLICK HOP</span>
+                  </div>
+                  {scenarioHops.map((hop) => {
+                    const isActive = activeRouterId === hop.id;
+                    return (
+                      <button
+                        key={hop.id}
+                        type="button"
+                        onClick={() => setActiveRouterId(hop.id)}
+                        style={{
+                          borderColor: isActive ? hop.color : tokens.border,
+                          backgroundColor: isActive
+                            ? isLight
+                              ? 'rgba(2,132,199,0.08)'
+                              : 'rgba(56,189,248,0.1)'
+                            : tokens.cardBg,
+                        }}
+                        className="border p-2 text-left transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-0.5">
+                          <span className="font-mono text-[9.5px] font-bold" style={{ color: hop.color }}>
+                            {hop.step} // {hop.node}
+                          </span>
+                        </div>
+                        <div className="font-mono text-[9px] font-semibold mb-0.5" style={{ color: tokens.textPrimary }}>
+                          {hop.packet}
+                        </div>
+                        <div className="text-[10.5px] leading-snug" style={{ color: tokens.textSecondary }}>
+                          {hop.desc}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-                <p className="text-xs leading-relaxed" style={{ color: tokens.textSecondary }}>
-                  Unified civic command, dual-path SOS ingress, and multi-router edge telemetry connecting Citizens, Stations, Districts, and State Oversight.
-                </p>
               </div>
 
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-2 shrink-0">
                 <div
-                  className="border-t border-b py-2.5 font-mono text-[10.5px] font-bold tracking-wider"
+                  className="border-t border-b py-2 font-mono text-[10px] font-bold tracking-wider"
                   style={{ borderColor: tokens.border, color: tokens.accentAmber }}
                 >
-                  THREE REAL GATEWAY ROUTERS · EXPLODE TO INSPECT PCBS
+                  LIVE PACKET MESH · EXPLODE TO INSPECT PCBS
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   {[
@@ -237,7 +329,13 @@ function AppShell({
             </aside>
 
             <section className="col-span-9 min-h-0">
-              <ThreeRoutersScene initialExploded={initialExplode} initialShowPins={true} captureMode={captureMode} />
+              <ThreeRoutersScene
+                initialExploded={initialExplode}
+                initialShowPins={true}
+                captureMode={captureMode}
+                externalSelectedId={activeRouterId}
+                onSelectPart={setActiveRouterId}
+              />
             </section>
           </div>
         ) : (
