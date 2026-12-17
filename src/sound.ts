@@ -535,3 +535,39 @@ export function playDustbinThrowCue(): void {
     clickGain: 0.2,
   });
 }
+
+/** Crisp Swiss watchmaker micro-driver ratchet click during M2 screw threading */
+export function playWatchmakerRatchetTick(screwIdx = 0): void {
+  if (!soundEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng || eng.ctx.state !== 'running') return;
+
+  const pan = screwIdx % 2 === 0 ? -0.28 : 0.28;
+  playMechanicalImpact(eng, {
+    thumpHz: 112 + (screwIdx % 4) * 14,
+    clickHz: 3400 + (screwIdx % 4) * 320,
+    thumpGain: 0.16,
+    clickGain: 0.24,
+    pan,
+  });
+}
+
+/** Solid mechanical seat & anodized latch lock for micro-assembly stages */
+export function playMicroAssemblySeatCue(stage: 'pcb' | 'heatsink' | 'shell'): void {
+  if (!soundEnabled) return;
+  const eng = getAudioEngine();
+  if (!eng || eng.ctx.state !== 'running') return;
+
+  if (stage === 'pcb') {
+    playMechanicalImpact(eng, { thumpHz: 92, clickHz: 2200, thumpGain: 0.3, clickGain: 0.18 });
+  } else if (stage === 'heatsink') {
+    playMechanicalImpact(eng, { thumpHz: 108, clickHz: 2950, thumpGain: 0.34, clickGain: 0.22 });
+    playWarmVoice(eng, { freq: 146.83, duration: 0.32, gain: 0.1, cutoff: 780, attack: 0.02 });
+  } else {
+    // Anodized aluminum top cover closing snap + gentle match-cut swell into Slide 01
+    playMechanicalImpact(eng, { thumpHz: 78, clickHz: 3200, thumpGain: 0.44, clickGain: 0.24 });
+    playFoleyNoise(eng, { filterType: 'bandpass', freqStart: 1200, freqEnd: 460, duration: 0.24, gain: 0.18, q: 1.5, attack: 0.01 });
+    playWarmVoice(eng, { freq: 110, duration: 0.72, gain: 0.14, cutoff: 640, attack: 0.04 });
+    playWarmVoice(eng, { freq: 220, duration: 0.68, delay: 0.04, gain: 0.11, cutoff: 980, attack: 0.05 });
+  }
+}

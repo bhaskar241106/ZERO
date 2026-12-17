@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Activity, AlertTriangle, ChevronLeft, ChevronRight, Grid, Maximize2, Newspaper, Volume2, VolumeX, X } from 'lucide-react';
 import { ThemeProvider, useTheme } from './theme';
+import { WatchmakerPreloader } from './components/intro/WatchmakerPreloader';
 import { ArchivalCollageModal } from './components/intro/ArchivalCollageBoard';
 import { getIntroScenarioAssets } from './components/intro/assetManifest';
 import {
@@ -519,6 +520,8 @@ export default function App() {
   const initialSlide = Math.max(1, Math.min(11, Number(params.get('slide')) || 1));
   const initialExplode = params.get('explode') === '1';
   const captureMode = params.get('capture') === '1';
+  const skipIntro = captureMode || params.get('intro') === '0';
+  const [introDone, setIntroDone] = React.useState(skipIntro);
 
   return (
     <ThemeProvider>
@@ -527,6 +530,7 @@ export default function App() {
         initialExplode={initialExplode}
         captureMode={captureMode}
       />
+      {!introDone && <WatchmakerPreloader onComplete={() => setIntroDone(true)} />}
     </ThemeProvider>
   );
 }
