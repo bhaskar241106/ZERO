@@ -102,8 +102,11 @@ export function buildScenarioTimeline({
     return tl;
   }
 
-  // Activate current scenario cleanly at t=0
+  // Activate current scenario cleanly at t=0 (keep 3D CAD bin invisible until scenario completes, preserving WebGL buffer size)
   tl.set(stage, { display: 'flex', autoAlpha: 1 }, 0);
+  if (dustbinEl) {
+    tl.set(dustbinEl, { autoAlpha: 0, y: 44, scaleX: 1, scaleY: 1 }, 0);
+  }
   if (onNewspaperStart) {
     tl.call(onNewspaperStart, undefined, 0.01);
   }
@@ -156,7 +159,17 @@ export function buildScenarioTimeline({
     );
   });
 
-  // 3.12s – 3.50s: Sweep & throw everything (newspaper + all photos) into the dustbin below
+  // 3.04s: Reveal the 3D AutoCAD dustbin ONLY after the scenario completes
+  if (dustbinEl) {
+    tl.fromTo(
+      dustbinEl,
+      { autoAlpha: 0, y: 44 },
+      { autoAlpha: 0.92, y: 0, duration: 0.16, ease: 'power2.out' },
+      3.04
+    );
+  }
+
+  // 3.12s – 3.48s: Sweep & throw everything (newspaper + all photos) into the 3D CAD dustbin
   const throwStart = 3.12;
   if (onDustbinThrow) {
     tl.call(onDustbinThrow, undefined, throwStart);
@@ -198,14 +211,14 @@ export function buildScenarioTimeline({
     );
   }
 
-  // Subtle recoil catch on the blurred dustbin under the paper
+  // Subtle recoil catch on the 3D CAD dustbin, then hide cleanly before next scenario
   if (dustbinEl) {
     tl.to(
       dustbinEl,
       {
         scaleX: 1.08,
         scaleY: 0.92,
-        duration: 0.12,
+        duration: 0.11,
         ease: 'power2.out',
       },
       throwStart + 0.22
@@ -214,10 +227,12 @@ export function buildScenarioTimeline({
       {
         scaleX: 1,
         scaleY: 1,
-        duration: 0.16,
-        ease: 'power2.out',
+        autoAlpha: 0,
+        y: 28,
+        duration: 0.15,
+        ease: 'power2.in',
       },
-      throwStart + 0.34
+      throwStart + 0.33
     );
   }
 

@@ -212,16 +212,9 @@ export const HeroPreloader: React.FC<HeroPreloaderProps> = ({
         7.0
       );
 
-      // 10.50s FINALE: Hide dustbin & reveal Unified Collage of All 3 Newspaper Cuttings + Prints
+      // 10.50s FINALE: Reveal Unified Collage of All 3 Framed Press Cuttings + Prints
       if (collageRef.current) {
         const collageItems = collageRef.current.querySelectorAll('[data-collage-item="true"]');
-        if (dustbinRef.current) {
-          master.to(
-            dustbinRef.current,
-            { autoAlpha: 0, duration: 0.25, ease: 'power2.out' },
-            SCENARIOS_DURATION_SECONDS
-          );
-        }
         master.set(collageRef.current, { display: 'flex', autoAlpha: 1 }, SCENARIOS_DURATION_SECONDS);
         master.call(
           () => {

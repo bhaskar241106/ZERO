@@ -69,29 +69,40 @@ export const FinaleCollageStage: React.FC<FinaleCollageStageProps> = ({
         </div>
       ))}
 
-      {/* All 3 Newspaper Cuttings Fanned Together */}
-      <div className="relative z-[12] flex items-center justify-center gap-2 sm:gap-5 max-w-[94vw]">
+      {/* All 3 Newspaper Cuttings Fanned Together in Teak & Matboard Frames */}
+      <div className="relative z-[12] flex items-center justify-center gap-2 sm:gap-5 max-w-[95vw]">
         {scenarios.map((sc, idx) => {
           const rotClass = idx === 0 ? '-rotate-6 translate-y-2' : idx === 1 ? 'rotate-0 -translate-y-2 z-20' : 'rotate-6 translate-y-2';
           return (
             <div
               key={sc.scenarioId}
               data-collage-item="true"
-              className={`relative ${rotClass} p-2 sm:p-2.5 bg-[#EDE4D2] border border-[#9E8B70]/70 shadow-[0_20px_45px_-12px_rgba(32,24,16,0.34)]`}
+              style={{
+                background: 'linear-gradient(135deg, #4B3523 0%, #372517 48%, #2B1C11 100%)',
+                border: '1px solid #22160D',
+                boxShadow:
+                  'inset 0 1px 1px rgba(255,235,205,0.16), 0 22px 44px -12px rgba(24,18,12,0.42)',
+              }}
+              className={`relative ${rotClass} p-2 sm:p-2.5`}
             >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-1.5 left-4 w-8 h-3 bg-[#DFD1B4]/85 border border-[#B5A07D]/45 -rotate-12"
-              />
-              <img
-                src={sc.newspaperUrl}
-                alt={sc.editionTitle}
-                draggable={false}
-                className="block w-auto h-auto max-w-[27vw] sm:max-w-[230px] max-h-[48vh] object-contain sepia-[0.08]"
-              />
-              <div className="mt-1.5 flex items-center justify-between font-mono text-[8.5px] sm:text-[9px] tracking-wider text-[#5A4D3E]">
-                <span className="font-bold">0{sc.scenarioId}</span>
-                <span className="truncate ml-1">{sc.editionTitle}</span>
+              <div className="border border-[#9A7A45]/75 p-[1.5px]">
+                <div
+                  className="p-1.5 sm:p-2.5 bg-[#EFE7D6]"
+                  style={{ boxShadow: 'inset 0 2px 5px rgba(24,18,12,0.26)' }}
+                >
+                  <div className="p-1 bg-[#E2D6BE] border border-[#B5A386]">
+                    <img
+                      src={sc.newspaperUrl}
+                      alt={sc.editionTitle}
+                      draggable={false}
+                      className="block w-auto h-auto max-w-[24vw] sm:max-w-[210px] max-h-[44vh] object-contain sepia-[0.08]"
+                    />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between font-mono text-[8px] sm:text-[9px] tracking-wider text-[#4A3E31]">
+                    <span className="font-bold">0{sc.scenarioId}</span>
+                    <span className="truncate ml-1">{sc.editionTitle}</span>
+                  </div>
+                </div>
               </div>
             </div>
           );
@@ -229,25 +240,36 @@ export const ArchivalCollageModal: React.FC<ArchivalCollageModalProps> = ({
                       subtitle: `${sc.folioCode} · ${sc.locationLine}`,
                     })
                   }
-                  className={`group text-left p-3 bg-[#EDE4D2] border border-[#B8A88E] shadow-[0_14px_32px_-12px_rgba(32,24,16,0.28)] hover:shadow-[0_18px_40px_-10px_rgba(32,24,16,0.36)] transition-all cursor-pointer ${tilt} hover:rotate-0`}
+                  style={{
+                    background: 'linear-gradient(135deg, #4B3523 0%, #372517 48%, #2B1C11 100%)',
+                    border: '1px solid #22160D',
+                  }}
+                  className={`group text-left p-2.5 shadow-[0_18px_36px_-12px_rgba(24,18,12,0.38)] hover:shadow-[0_22px_44px_-10px_rgba(24,18,12,0.45)] transition-all cursor-pointer ${tilt} hover:rotate-0`}
                 >
-                  <div className="relative overflow-hidden bg-[#E5DBC6]">
-                    <img
-                      src={sc.newspaperUrl}
-                      alt={sc.editionTitle}
-                      className="w-full max-h-[380px] object-contain mx-auto sepia-[0.08]"
-                    />
-                    <span className="absolute bottom-2 right-2 px-2 py-0.5 bg-white/90 border border-[#B5A895] font-mono text-[9px] text-[#1C1814] opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
-                      <ZoomIn className="w-2.5 h-2.5" />
-                      INSPECT
-                    </span>
-                  </div>
-                  <div className="mt-2.5 pt-2 border-t border-[#CBBFA8] flex items-center justify-between gap-2">
-                    <div>
-                      <div className="font-mono text-[9.5px] font-bold text-[#92400E]">{sc.folioCode}</div>
-                      <div className="font-editorial text-base font-bold text-[#1C1814]">{sc.editionTitle}</div>
+                  <div className="border border-[#9A7A45]/75 p-[1.5px]">
+                    <div
+                      className="p-3 bg-[#EFE7D6]"
+                      style={{ boxShadow: 'inset 0 2px 5px rgba(24,18,12,0.25)' }}
+                    >
+                      <div className="relative overflow-hidden p-1.5 bg-[#E2D6BE] border border-[#B5A386]">
+                        <img
+                          src={sc.newspaperUrl}
+                          alt={sc.editionTitle}
+                          className="w-full max-h-[340px] object-contain mx-auto sepia-[0.08]"
+                        />
+                        <span className="absolute bottom-2 right-2 px-2 py-0.5 bg-white/95 border border-[#8E7B60] font-mono text-[9px] text-[#1C1814] opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
+                          <ZoomIn className="w-2.5 h-2.5" />
+                          INSPECT
+                        </span>
+                      </div>
+                      <div className="mt-2.5 pt-2 border-t border-[#CBBFA8] flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-mono text-[9.5px] font-bold text-[#92400E]">{sc.folioCode}</div>
+                          <div className="font-editorial text-base font-bold text-[#1C1814]">{sc.editionTitle}</div>
+                        </div>
+                        <span className="font-mono text-[9px] text-[#6B5E4E]">{sc.photos.length} PLATES</span>
+                      </div>
                     </div>
-                    <span className="font-mono text-[9px] text-[#6B5E4E]">{sc.photos.length} PLATES</span>
                   </div>
                 </button>
               );
