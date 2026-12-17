@@ -5,6 +5,13 @@ import { OrbitControls, Grid, Environment, Lightformer, ContactShadows, Line } f
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { RotateCcw, Layers, Tag, Orbit, Sun, Moon, ZoomIn, ZoomOut, Grid3X3, Film, Maximize2 } from 'lucide-react';
 import { useTheme } from '../../theme';
+import {
+  playCameraGlide,
+  playExplodeToggle,
+  playPresetChange,
+  playTourStep,
+  playTourToggle,
+} from '../../sound';
 
 export type CameraPreset = 'ISOMETRIC' | 'TOP' | 'ELEVATION' | 'RESET';
 
@@ -38,9 +45,11 @@ export function useCinematicFocus<T extends string | number>(
     if (options?.externalId !== undefined && options.externalId !== prevExternalRef.current) {
       prevExternalRef.current = options.externalId;
       setInternalId(options.externalId);
+      prevExternalRef.current = options.externalId;
       setCinematicTour(false);
       setFocused(true);
       setFocusTrigger((n) => n + 1);
+      playCameraGlide(true);
     }
   }, [options?.externalId]);
 
@@ -50,6 +59,7 @@ export function useCinematicFocus<T extends string | number>(
       if (focused && selectedId === id) {
         setFocused(false);
         setFocusTrigger((n) => n + 1);
+        playCameraGlide(false);
         return;
       }
       setInternalId(id);
@@ -57,47 +67,51 @@ export function useCinematicFocus<T extends string | number>(
       onExternalSelect?.(id);
       setFocused(true);
       setFocusTrigger((n) => n + 1);
+      playCameraGlide(true);
     },
     [focused, selectedId, onExternalSelect]
   );
 
   const resetToOverview = React.useCallback(() => {
+    if (focused || cinematicTour) {
+      playCameraGlide(false);
+    }
     setCinematicTour(false);
     setFocused(false);
     setFocusTrigger((n) => n + 1);
-  }, []);
+  }, [focused, cinematicTour]);
 
   const toggleCinematicTour = React.useCallback(() => {
-    setCinematicTour((prev) => {
-      const next = !prev;
-      if (next) {
-        setFocused(true);
-        setFocusTrigger((n) => n + 1);
-      }
-      return next;
-    });
-  }, []);
+    const next = !cinematicTour;
+    setCinematicTour(next);
+    if (next) {
+      setFocused(true);
+      setFocusTrigger((n) => n + 1);
+    }
+    playTourToggle(next);
+  }, [cinematicTour]);
 
   const handleUserInteract = React.useCallback(() => {
     setCinematicTour(false);
   }, []);
 
+  const selectedIdRef = React.useRef(selectedId);
+  selectedIdRef.current = selectedId;
+
   React.useEffect(() => {
     if (!cinematicTour || waypoints.length === 0) return;
     const timer = window.setInterval(() => {
-      setInternalId((curr) => {
-        const curId = options?.externalId !== undefined ? options.externalId : curr;
-        const idx = waypoints.findIndex((w) => w.id === curId);
-        const nextWp = waypoints[(idx + 1) % waypoints.length];
-        prevExternalRef.current = nextWp.id;
-        onExternalSelect?.(nextWp.id);
-        return nextWp.id;
-      });
+      const idx = waypoints.findIndex((w) => w.id === selectedIdRef.current);
+      const nextWp = waypoints[(idx + 1) % waypoints.length];
+      prevExternalRef.current = nextWp.id;
+      setInternalId(nextWp.id);
+      onExternalSelect?.(nextWp.id);
       setFocused(true);
       setFocusTrigger((n) => n + 1);
+      playTourStep();
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [cinematicTour, waypoints, intervalMs, options?.externalId, onExternalSelect]);
+  }, [cinematicTour, waypoints, intervalMs, onExternalSelect]);
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -340,6 +354,7 @@ export function SceneToolbar({
               onClick={() => {
                 onResetOverview?.();
                 onPreset(p);
+                playPresetChange();
               }}
               style={{
                 borderColor: active ? tokens.accentAmber : tokens.borderStrong,
@@ -357,6 +372,7 @@ export function SceneToolbar({
           onClick={() => {
             onResetOverview?.();
             onPreset('RESET');
+            playPresetChange();
           }}
           style={{ borderColor: tokens.borderStrong, backgroundColor: tokens.cardBg, color: tokens.textSecondary }}
           className="px-2 py-1 border inline-flex items-center gap-1 cursor-pointer hover:opacity-90"
@@ -469,7 +485,10 @@ export function SceneToolbar({
         {onToggleExploded && (
           <button
             type="button"
-            onClick={onToggleExploded}
+            onClick={() => {
+              playExplodeToggle(!exploded);
+              onToggleExploded();
+            }}
             aria-pressed={exploded}
             style={{
               borderColor: exploded ? tokens.accentAmber : tokens.borderStrong,

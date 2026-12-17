@@ -1,6 +1,13 @@
 import * as React from 'react';
-import { Activity, AlertTriangle, ChevronLeft, ChevronRight, Grid, Maximize2, Moon, Sun, X } from 'lucide-react';
+import { Activity, AlertTriangle, ChevronLeft, ChevronRight, Grid, Maximize2, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { ThemeProvider, useTheme, type ThemeMode } from './theme';
+import {
+  initAudioUnlock,
+  isSoundEnabled,
+  playSlideChange,
+  setSoundEnabled,
+  subscribeSound,
+} from './sound';
 import { ThreeRoutersScene } from './components/three/ThreeRoutersScene';
 import {
   EcosystemHierarchyScene,
@@ -54,6 +61,20 @@ function AppShell({
   const [current, setCurrent] = React.useState<number>(initialSlide);
   const [gridOpen, setGridOpen] = React.useState(false);
   const [activeRouterId, setActiveRouterId] = React.useState<string>('tplink');
+  const [soundOn, setSoundOn] = React.useState<boolean>(() => isSoundEnabled());
+
+  React.useEffect(() => {
+    const unsubUnlock = initAudioUnlock();
+    const unsubSub = subscribeSound(setSoundOn);
+    return () => {
+      unsubUnlock();
+      unsubSub();
+    };
+  }, []);
+
+  const toggleSound = React.useCallback(() => {
+    setSoundEnabled(!isSoundEnabled());
+  }, []);
 
   const scenarioHops = React.useMemo(
     () => [
@@ -85,9 +106,16 @@ function AppShell({
     [tokens]
   );
 
-  const goTo = React.useCallback((n: number) => {
-    setCurrent(Math.max(1, Math.min(11, n)));
-  }, []);
+  const goTo = React.useCallback(
+    (n: number) => {
+      const clamped = Math.max(1, Math.min(11, n));
+      if (clamped !== current) {
+        playSlideChange();
+        setCurrent(clamped);
+      }
+    },
+    [current]
+  );
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -97,6 +125,7 @@ function AppShell({
       else if (e.key === 'ArrowLeft') goTo(current - 1);
       else if (e.key.toLowerCase() === 'g') setGridOpen((v) => !v);
       else if (e.key.toLowerCase() === 't') toggleTheme();
+      else if (e.key.toLowerCase() === 'm') toggleSound();
       else if (e.key.toLowerCase() === 'f') {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
         else document.exitFullscreen?.();
@@ -104,7 +133,7 @@ function AppShell({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [current, goTo, toggleTheme]);
+  }, [current, goTo, toggleTheme, toggleSound]);
 
   const meta = SLIDES[current - 1];
 
@@ -161,6 +190,21 @@ function AppShell({
         </nav>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={soundOn}
+            style={{
+              borderColor: soundOn ? tokens.accentEmerald : tokens.borderStrong,
+              backgroundColor: soundOn ? (isLight ? 'rgba(5,150,105,0.1)' : 'rgba(16,185,129,0.14)') : tokens.cardBg,
+              color: soundOn ? tokens.accentEmerald : tokens.textSecondary,
+            }}
+            className="px-2.5 py-1 border font-mono text-[10px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            title="Toggle Cinematic Transition Sound Effects [M]"
+          >
+            {soundOn ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+            <span>{soundOn ? 'SOUND [M]' : 'MUTED [M]'}</span>
+          </button>
           <button
             type="button"
             onClick={toggleTheme}
@@ -378,7 +422,7 @@ function AppShell({
         className="h-[34px] px-4 border-t flex items-center justify-between font-mono text-[10px] shrink-0 transition-colors"
         style={{ borderColor: tokens.border, backgroundColor: tokens.headerBg, color: tokens.textMuted }}
       >
-        <span>HERO // 3D ARCHITECTURE &amp; HARDWARE DOSSIER · CLICK ANY MODEL TO FOCUS · [C] CINEMATIC TOUR · [G] INDEX · [T] THEME</span>
+        <span>HERO // 3D ARCHITECTURE &amp; HARDWARE DOSSIER · CLICK ANY MODEL TO FOCUS · [C] CINEMATIC TOUR · [M] SOUND · [G] INDEX · [T] THEME</span>
         <div className="flex items-center gap-2">
           <button
             type="button"
